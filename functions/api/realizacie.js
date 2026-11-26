@@ -8,13 +8,14 @@
 import { tabulka, zabezpecTabulku, posledne, zoznam, over, overNove, pridajNove, idFotiek, tabulkaFotiek, zabezpecFotky } from "../_lib/realizacie.js";
 
 const json = (d, s = 200) => new Response(JSON.stringify(d), { status: s, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
-const KLUCE = ["poradie", "skryte", "obalky", "fotky", "nove", "pridane"];
+const KLUCE = ["poradie", "skryte", "obalky", "fotky", "nove", "pridane", "stitky", "texty"];
 
 function cisti(n) {
   const o = {};
   for (const k of KLUCE) if (n && n[k] != null) o[k] = n[k];
   if (o.poradie && !Array.isArray(o.poradie)) delete o.poradie;
   if (o.skryte && !Array.isArray(o.skryte)) delete o.skryte;
+  for (const k of ["obalky", "fotky", "pridane", "stitky", "texty"]) if (o[k] && (typeof o[k] !== "object" || Array.isArray(o[k]))) delete o[k];
   return o;
 }
 

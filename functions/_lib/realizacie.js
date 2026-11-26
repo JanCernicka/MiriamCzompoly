@@ -11,6 +11,10 @@
      nove:    [{ id: "cs-n-…", skupina: "Bývanie", nazov, nadpis, typ, popis, recenzia, meno, fotky: [{ id, tag, alt }] }]
               nové realizácie nahraté v správcovi (17. 11. 2026, Jano: „nech sa tam dajú aj uploadovať nové realizácie“)
      pridane: { "cs-vidiecky": [{ id, tag, alt }] }   fotky nahraté k realizácii, ktorá je v kóde
+     stitky:  { "cs-vidiecky": { src: "podorys" } }    štítok fotky v okne: pred, po, vizualizacia, podorys alebo ""
+              (bez štítku). Pri nahratých fotkách je štítok priamo vo fotke (tag). (26. 11. 2026, Miriam)
+     texty:   { "cs-vidiecky": { nazov, typ, nadpis, popis, recenzia, podpis } }   texty realizácie z kódu
+              (dlaždica, okno, text pod fotkami, recenzia a podpis pod ňou). Len to, čo sa líši od kódu.
    Nahraté fotky sú v D1 (realizacie_fotky) ako dva JPEG: <id>-v (veľká, na zväčšenie) a <id>-m (menšia, na dlaždicu
    a do okna), zmenšené už v prehliadači. Podáva ich functions/foto-realizacie/[subor].js.
    Nové realizácie sú súčasťou nastavenia, takže aj ony majú verzie a dajú sa vrátiť.
@@ -39,15 +43,25 @@ const RE_SKUPINA = /<div class="gallery-group reveal">\n\s*<div class="gg-label"
 const RE_DLAZDICA = / {12}<button class="tile" data-modal="(cs-[\w-]+)"[\s\S]*?<\/button>\n?/g;
 const RE_OKNO = /<div class="modal" id="(cs-[\w-]+)"[\s\S]*?<div class="ba-gallery">\n([\s\S]*?)\n {10}<\/div>/g;
 const RE_FOTKA = / {12}<button type="button" class="ba-shot" data-full="([^"]+)"[^>]*>(?:<span class="ba-tag (\w+)">[^<]*<\/span>)?<img src="([^"]+)" alt="([^"]*)"[^>]*\/><\/button>\n?/g;
-const html_ = (s) => String(s).replace(/&quot;/g, '"').replace(/&amp;/g, "&");
+/* Celé okno realizácie (končí riadkom „    </div>“) a jeho texty. Rovnaký tvar má index.html aj okno() nižšie. */
+const RE_OKNO_CELE = /<div class="modal" id="(cs-[\w-]+)"[\s\S]*?\n {4}<\/div>\n/g;
+const RE_TYP = /<span class="eyebrow">([^<]*)<\/span>/;
+const RE_NADPIS = /(<h3 id="cs-[\w-]+-t">)([^<]*)(<\/h3>)/;
+const RE_POPIS = / {10}<p class="ba-caption">([^<]*)<\/p>\n/;
+const RE_CITAT = / {8}<div class="modal-quote"><blockquote>([^<]*)<\/blockquote>(?:<cite>([^<]*)<\/cite>)?<\/div>\n/;
+export const MAX = { nazov: 60, nadpis: 100, typ: 80, popis: 800, recenzia: 800, podpis: 120 };
+const html_ = (s) => String(s).replace(/&quot;/g, '"').replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 const bezUvodzoviek = (s) => String(s || "").trim().replace(/^[„“"']+|[“”"']+$/g, "").trim();
+export const STITKY = { pred: "Pred", po: "Po", vizualizacia: "Vizualizácia", podorys: "Pôdorys" };
+const jeStitok = (t) => t === "" || Object.prototype.hasOwnProperty.call(STITKY, t);
+const stitokHtml = (t) => (STITKY[t] ? `<span class="ba-tag ${t}">${STITKY[t]}</span>` : "");
 
 /* HTML pre nahraté fotky a nové realizácie v rovnakom tvare ako v index.html, aby ich ďalej spracovali
    tie isté regexy (poradie, skrytie, úvodná fotka) a main.js (okno, zväčšenie). Všetok text sa escapuje. */
 function shot(f) {
-  const alt = esc(f.alt || ""), t = f.tag === "pred" ? "pred" : "po";
-  return `            <button type="button" class="ba-shot" data-full="${fotkaUrl(f.id, true)}" aria-label="Zväčšiť: ${alt}"><span class="ba-tag ${t}">${t === "pred" ? "Pred" : "Po"}</span><img src="${fotkaUrl(f.id)}" alt="${alt}" loading="lazy" decoding="async" /></button>\n`;
+  const alt = esc(f.alt || ""), t = jeStitok(f.tag) ? f.tag : "po";
+  return `            <button type="button" class="ba-shot" data-full="${fotkaUrl(f.id, true)}" aria-label="Zväčšiť: ${alt}">${stitokHtml(t)}<img src="${fotkaUrl(f.id)}" alt="${alt}" loading="lazy" decoding="async" /></button>\n`;
 }
 const ZAVRIET = '<button class="modal-close" aria-label="Zavrieť"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg></button>';
 function okno(r) {
@@ -116,7 +130,7 @@ export function overNove(skupiny, n) {
     if (zoz.length > 40) chyby.push(`${kde}: najviac 40 fotiek`);
     for (const f of zoz) {
       if (!f || !RE_ID_FOTKY.test(f.id)) chyby.push(`${kde}: neplatná fotka`);
-      else if (f.tag !== "pred" && f.tag !== "po") chyby.push(`${kde}: fotka musí byť Pred alebo Po`);
+      else if (!jeStitok(f.tag)) chyby.push(`${kde}: fotka má neznámy štítok`);
       text(f && f.alt, 200, `${kde}: popis fotky`);
     }
   };
@@ -130,7 +144,7 @@ export function overNove(skupiny, n) {
     const kde = text(r.nazov, 60, "názov na dlaždici", true) || "nová realizácia";
     if (!nazvySkupin.includes(r.skupina)) chyby.push(`${kde}: neznáma skupina`);
     text(r.nadpis, 100, `${kde}: nadpis v okne`, true);
-    text(r.typ, 80, `${kde}: typ práce`); text(r.popis, 400, `${kde}: popis`);
+    text(r.typ, 80, `${kde}: typ práce`); text(r.popis, MAX.popis, `${kde}: text pod fotkami`);
     text(r.recenzia, 800, `${kde}: recenzia`); text(r.meno, 80, `${kde}: meno klienta`);
     fotky(r.fotky, kde);
     if (Array.isArray(r.fotky) && !r.fotky.length) chyby.push(`${kde}: pridaj aspoň jednu fotku`);
@@ -148,21 +162,30 @@ export function idFotiek(n) {
   return [...new Set(v)];
 }
 
-/* Čo je v statickom index.html: skupiny, dlaždice, fotky v oknách. */
+/* Texty jedného okna tak, ako sú v HTML (entity späť na znaky). */
+function textyOkna(blok) {
+  const t = (re, i = 1) => { const m = blok.match(re); return m && m[i] != null ? html_(m[i]) : ""; };
+  return { typ: t(RE_TYP), nadpis: t(RE_NADPIS, 2), popis: t(RE_POPIS), recenzia: t(RE_CITAT), podpis: t(RE_CITAT, 2) };
+}
+
+/* Čo je v statickom index.html: skupiny, dlaždice, fotky v oknách a ich texty. */
 export function zoznam(html) {
-  const fotky = {};
+  const fotky = {}, texty = {};
   for (const m of html.matchAll(RE_OKNO)) {
     fotky[m[1]] = [...m[2].matchAll(RE_FOTKA)].map((f) => ({ src: f[3], velka: f[1], tag: f[2] || "", alt: html_(f[4]) }));
   }
+  for (const m of html.matchAll(RE_OKNO_CELE)) texty[m[1]] = textyOkna(m[0]);
   const skupiny = [];
   for (const m of html.matchAll(RE_SKUPINA)) {
     const dlazdice = [...m[2].matchAll(RE_DLAZDICA)].map((d) => {
       const blok = d[0];
+      const nazov = html_((blok.match(/<span class="tile-title">([^<]+)<\/span>/) || [])[1] || d[1]);
       return {
         id: d[1],
-        nazov: html_((blok.match(/<span class="tile-title">([^<]+)<\/span>/) || [])[1] || d[1]),
+        nazov,
         obalka: (blok.match(/<img src="([^"]+)"/) || [])[1] || "",
         fotky: fotky[d[1]] || [],
+        texty: { nazov, ...(texty[d[1]] || {}) },
       };
     });
     skupiny.push({ nazov: html_(m[1]), dlazdice });
@@ -194,7 +217,63 @@ export function over(skupiny, n) {
     for (const src of [...(f.poradie || []), ...(f.skryte || [])]) if (!srcs.has(src)) chyby.push(`fotka ${src} nepatrí k ${d.nazov}`);
     if (d.fotky.length && d.fotky.every((x) => (f.skryte || []).includes(x.src))) chyby.push(`${d.nazov}: v okne musí ostať aspoň jedna fotka`);
   }
+  for (const [id, st] of Object.entries(n.stitky || {})) {
+    const d = vsetky.get(id);
+    if (!d) { chyby.push(`neznáma realizácia ${id}`); continue; }
+    if (!st || typeof st !== "object" || Array.isArray(st)) { chyby.push(`${d.nazov}: štítky fotiek majú zlý tvar`); continue; }
+    const srcs = new Set(d.fotky.map((x) => x.src));
+    for (const [src, t] of Object.entries(st)) {
+      if (!srcs.has(src)) chyby.push(`fotka ${src} nepatrí k ${d.nazov}`);
+      else if (!jeStitok(t)) chyby.push(`${d.nazov}: fotka má neznámy štítok`);
+    }
+  }
+  for (const [id, t] of Object.entries(n.texty || {})) {
+    const d = vsetky.get(id);
+    if (!d || RE_ID_NOVEJ.test(id)) { chyby.push(`neznáma realizácia ${id}`); continue; }
+    if (!t || typeof t !== "object" || Array.isArray(t)) { chyby.push(`${d.nazov}: texty majú zlý tvar`); continue; }
+    for (const [k, v] of Object.entries(t)) {
+      if (!Object.prototype.hasOwnProperty.call(MAX, k) || typeof v !== "string") { chyby.push(`${d.nazov}: neznámy text`); continue; }
+      if (v.trim().length > MAX[k]) chyby.push(`${d.nazov}: ${POPIS_TEXTU[k]} je dlhší ako ${MAX[k]} znakov`);
+      if ((k === "nazov" || k === "nadpis") && !v.trim()) chyby.push(`${d.nazov}: ${POPIS_TEXTU[k]} nesmie byť prázdny`);
+    }
+  }
   return chyby;
+}
+const POPIS_TEXTU = { nazov: "názov na dlaždici", nadpis: "nadpis v okne", typ: "typ práce", popis: "text pod fotkami", recenzia: "recenzia", podpis: "podpis pod recenziou" };
+
+/* Text do HTML: escapovaný, nový riadok z formulára ako <br>. */
+const textHtml = (v) => esc(String(v).trim()).replace(/\r?\n/g, "<br>");
+
+/* Štítky fotiek a texty v jednom okne realizácie. */
+function upravOkno(b, st, t) {
+  if (st && typeof st === "object") {
+    b = b.replace(RE_FOTKA, (blok, full, tag, src) => {
+      if (!Object.prototype.hasOwnProperty.call(st, src) || !jeStitok(st[src])) return blok;
+      return blok.replace(/(class="ba-shot"[^>]*>)(?:<span class="ba-tag \w+">[^<]*<\/span>)?/, (m, zac) => zac + stitokHtml(st[src]));
+    });
+  }
+  if (!t || typeof t !== "object") return b;
+  const je = (k) => typeof t[k] === "string";
+  if (je("typ")) {
+    const typ = t.typ.trim();
+    if (!typ) b = b.replace(/ *<span class="eyebrow">[^<]*<\/span>\n/, "");
+    else if (RE_TYP.test(b)) b = b.replace(RE_TYP, () => `<span class="eyebrow">${esc(typ)}</span>`);
+    else b = b.replace(/( *)(<h3 id="cs-)/, (m, odsad, h3) => `${odsad}<span class="eyebrow">${esc(typ)}</span>\n${odsad}${h3}`);
+  }
+  if (je("nadpis") && t.nadpis.trim()) b = b.replace(RE_NADPIS, (m, a, stary, c) => a + esc(t.nadpis.trim()) + c);
+  if (je("popis")) {
+    const riadok = t.popis.trim() ? `          <p class="ba-caption">${textHtml(t.popis)}</p>\n` : "";
+    if (RE_POPIS.test(b)) b = b.replace(RE_POPIS, () => riadok);
+    else if (riadok) b = b.replace(/<div class="ba-gallery">\n[\s\S]*?\n {10}<\/div>\n/, (m) => m + riadok);
+  }
+  if (je("recenzia") || je("podpis")) {
+    const teraz = textyOkna(b);
+    const rec = je("recenzia") ? t.recenzia.trim() : teraz.recenzia, pod = je("podpis") ? t.podpis.trim() : teraz.podpis;
+    const riadok = rec ? `        <div class="modal-quote"><blockquote>${textHtml(rec)}</blockquote>${pod ? `<cite>${esc(pod)}</cite>` : ""}</div>\n` : "";
+    if (RE_CITAT.test(b)) b = b.replace(RE_CITAT, () => riadok);
+    else if (riadok) b = b.replace(/ {8}<div class="modal-cta">/, (m) => riadok + m);
+  }
+  return b;
 }
 
 function zorad(polozky, kluc, poradie) {
@@ -219,15 +298,23 @@ export function uprav(html, n) {
     if (!nove.length) nove = fotky;
     return cele.replace(vnutro, () => nove.map((f) => f.blok).join("").replace(/\n$/, ""));
   });
+  const stitky = n.stitky || {}, texty = n.texty || {};
+  html = html.replace(RE_OKNO_CELE, (cele, id) => (stitky[id] || texty[id] ? upravOkno(cele, stitky[id], texty[id]) : cele));
   html = html.replace(RE_SKUPINA, (cele, nazov, vnutro) => {
     const dl = [...vnutro.matchAll(RE_DLAZDICA)].map((d) => ({ id: d[1], blok: d[0].endsWith("\n") ? d[0] : d[0] + "\n" }));
     let nove = zorad(dl, (d) => d.id, n.poradie).filter((d) => !skryte.has(d.id));
     if (!nove.length) nove = dl;
     const bloky = nove.map((d) => {
+      let blok = d.blok;
+      const nazovDl = texty[d.id] && typeof texty[d.id].nazov === "string" ? texty[d.id].nazov.trim() : "";
+      if (nazovDl) {
+        blok = blok.replace(/<span class="tile-title">[^<]*<\/span>/, () => `<span class="tile-title">${esc(nazovDl)}</span>`)
+          .replace(/aria-label="Otvoriť príbeh: [^"]*"/, () => `aria-label="Otvoriť príbeh: ${esc(nazovDl)}"`);
+      }
       const src = obalky[d.id];
-      if (!src) return d.blok;
+      if (!src) return blok;
       const alt = (altFotky[d.id] || {})[src];
-      return d.blok.replace(/<img src="[^"]+" alt="([^"]*)"/, (m, starAlt) => `<img src="${esc(src)}" alt="${alt != null ? alt : starAlt}"`);
+      return blok.replace(/<img src="[^"]+" alt="([^"]*)"/, (m, starAlt) => `<img src="${esc(src)}" alt="${alt != null ? alt : starAlt}"`);
     });
     return cele.replace(vnutro, () => bloky.join("").replace(/\n$/, ""))
       .replace(/<span class="gg-count">[^<]*<\/span>/, `<span class="gg-count">${nove.length} ${tvar(nove.length)}</span>`);

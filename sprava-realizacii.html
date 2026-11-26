@@ -10,6 +10,8 @@
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <!-- Správca realizácií (17. 11. 2026): Miriam si tu nastaví poradie realizácií, úvodnú fotku, čo sa zobrazuje
        a poradie fotiek v okne, pridá novú realizáciu a nahrá k nej fotky (aj k realizáciám z kódu).
+       26. 11. 2026 (Miriam cez Jana): štítok každej fotky (Pred, Po, Vizualizácia, Pôdorys alebo bez štítku)
+       a texty každej realizácie (názov, typ, nadpis, text pod fotkami, recenzia, podpis).
        Ukladá cez /api/realizacie do D1, fotky cez /api/realizacie-foto, functions/index.js podľa toho skladá galériu.
        Heslo je to isté ako do konzoly. Návod: /navod/sprava-realizacii.pdf -->
   <style>
@@ -83,6 +85,10 @@
     .fk.skryta img{opacity:.3}
     .fk .foto .tag{position:absolute;top:6px;left:6px;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;border-radius:6px;padding:2px 7px;background:#fff;color:var(--tma)}
     .fk .foto .tag.po{background:var(--mosadz-sv)}
+    .fk .foto .tag.pred{background:var(--tma);color:#fff}
+    .fk .foto .tag.vizualizacia{background:#fff;box-shadow:inset 0 0 0 1px var(--linka)}
+    .fk .foto .tag.podorys{background:#e9dfcf;box-shadow:inset 0 0 0 1px var(--mosadz)}
+    .fk .stitok-pole{display:grid;gap:3px;font-size:13px;color:var(--sivy)}
     .fk .foto .hviezda{position:absolute;top:6px;right:6px;font-size:11px;font-weight:700;border-radius:6px;padding:2px 7px;background:var(--mosadz);color:#fff}
     .fk .telo{padding:8px;gap:8px}
     .fk .alt{font-size:12.5px;color:var(--sivy);line-height:1.35}
@@ -97,7 +103,7 @@
     <div class="hlava">
       <div>
         <h1>Správca realizácií</h1>
-        <p class="uvod">Poradie realizácií, úvodná fotka, čo sa na webe zobrazuje, nové realizácie a ich fotky. Po kliknutí na „Uložiť a zverejniť“ sa to na webe zmení hneď.</p>
+        <p class="uvod">Poradie realizácií, úvodná fotka, štítky fotiek, texty, čo sa na webe zobrazuje, nové realizácie a ich fotky. Po kliknutí na „Uložiť a zverejniť“ sa to na webe zmení hneď.</p>
       </div>
       <div class="odkazy">
         <a href="/navod/sprava-realizacii.pdf" target="_blank" rel="noopener">Návod (PDF)</a>
@@ -136,7 +142,7 @@
   <dialog id="dlg" aria-labelledby="dlgNazov">
     <div class="dlg-hlava"><h3 id="dlgNazov"></h3><button type="button" class="hlavne" id="dlgHotovo">Hotovo</button></div>
     <div class="dlg-telo">
-      <p>Úvodná fotka je tá, ktorú ľudia vidia na dlaždici. Šípkami meníš poradie fotiek v okne, ktoré sa otvorí po kliknutí. Skrytá fotka sa v okne nezobrazí.</p>
+      <p>Úvodná fotka je tá, ktorú ľudia vidia na dlaždici. Šípkami meníš poradie fotiek v okne, ktoré sa otvorí po kliknutí. Skrytá fotka sa v okne nezobrazí. Štítok je nápis v rohu fotky: Pred, Po, Vizualizácia, Pôdorys, alebo žiadny.</p>
       <div class="fotky" id="dlgFotky"></div>
     </div>
   </dialog>
@@ -153,15 +159,17 @@
         </div>
         <div class="dva">
           <div class="pole"><label for="edTyp">Typ práce</label><input type="text" id="edTyp" maxlength="80" list="typy" placeholder="napríklad Kompletná premena bytu" /><small>Malý nápis nad nadpisom.</small></div>
-          <div class="pole"><label for="edSkupina">Skupina v galérii</label><select id="edSkupina"></select></div>
+          <div class="pole" id="poleSkupina"><label for="edSkupina">Skupina v galérii</label><select id="edSkupina"></select></div>
         </div>
-        <div class="pole"><label for="edPopis">Popis pod fotkami</label><textarea id="edPopis" maxlength="400" placeholder="Jedna dve vety o tom, čo sa zmenilo."></textarea></div>
+        <div class="pole"><label for="edPopis">Text k realizácii</label><textarea id="edPopis" maxlength="800" rows="4" placeholder="Čo si v tomto priestore riešila a čo sa zmenilo."></textarea><small>Zobrazí sa v okne pod fotkami. Nový riadok sa na webe zachová.</small></div>
         <div class="dva">
-          <div class="pole"><label for="edRecenzia">Recenzia klienta</label><textarea id="edRecenzia" maxlength="800" placeholder="Ak nie je, nechaj prázdne."></textarea></div>
-          <div class="pole"><label for="edMeno">Meno klienta pri recenzii</label><input type="text" id="edMeno" maxlength="80" placeholder="napríklad Jana K." /><small>Na webe bude „meno, nadpis“.</small></div>
+          <div class="pole"><label for="edRecenzia">Recenzia klienta</label><textarea id="edRecenzia" maxlength="800" placeholder="Ak nie je, nechaj prázdne."></textarea><small>Ak ju nechceš zobrazovať, nechaj prázdne.</small></div>
+          <div class="pole" id="poleMeno"><label for="edMeno">Meno klienta pri recenzii</label><input type="text" id="edMeno" maxlength="80" placeholder="napríklad Jana K." /><small>Na webe bude „meno, nadpis“.</small></div>
+          <div class="pole" id="polePodpis" hidden><label for="edPodpis">Podpis pod recenziou</label><input type="text" id="edPodpis" maxlength="120" placeholder="napríklad Jana K., Byt Koliba" /><small>Celý riadok pod recenziou, presne ako sa má zobraziť.</small></div>
         </div>
       </div>
-      <div class="nahravanie">
+      <div class="riadok" id="edPovodneRiadok" hidden><button type="button" id="edPovodne">Vrátiť texty, ktoré boli na webe pôvodne</button></div>
+      <div class="nahravanie" id="edNahravanie">
         <label class="tlacidlo hlavne" for="edSubory">Vybrať fotky z počítača alebo mobilu<input type="file" id="edSubory" accept="image/*" multiple /></label>
         <span id="edPostup">Môžeš vybrať aj viac fotiek naraz. Pred nahraním sa samy zmenšia.</span>
       </div>
@@ -181,6 +189,10 @@
     var u = function (src) { return src.charAt(0) === "/" ? src : "/" + src; };
     var url = function (id, velka) { return "/foto-realizacie/" + id + "-" + (velka ? "v" : "m") + ".jpg"; };
     var heslo = "", zakl = [], zaklad = {}, praca = {}, otvorene = null, ed = null;
+    var STITKY = [["", "Bez štítku"], ["pred", "Pred"], ["po", "Po"], ["vizualizacia", "Vizualizácia"], ["podorys", "Pôdorys"]];
+    var nazovStitku = function (t) { var v = ""; STITKY.forEach(function (x) { if (x[0] === t) v = x[1]; }); return v; };
+    var moznosti = function (t) { return STITKY.map(function (x) { return '<option value="' + x[0] + '"' + (x[0] === (t || "") ? " selected" : "") + ">" + x[1] + "</option>"; }).join(""); };
+    var POLIA = [["#edNazovDl", "nazov"], ["#edNadpis", "nadpis"], ["#edTyp", "typ"], ["#edPopis", "popis"], ["#edRecenzia", "recenzia"], ["#edPodpis", "podpis"]];
     try { heslo = sessionStorage.getItem("sr_heslo") || ""; } catch (e) {}
 
     function api(telo) {
@@ -200,7 +212,8 @@
           return { id: r.id, nazov: r.nazov, obalka: ob ? ob.src : "", fotky: fs, vlastna: true };
         });
         return { nazov: s.nazov, dlazdice: tu.concat(s.dlazdice.map(function (d) {
-          return { id: d.id, nazov: d.nazov, obalka: d.obalka, fotky: d.fotky.concat((pridane[d.id] || []).map(fotkaNahrata)) };
+          var tx = (p.texty || {})[d.id] || {};
+          return { id: d.id, nazov: tx.nazov || d.nazov, obalka: d.obalka, texty: d.texty || {}, fotky: d.fotky.concat((pridane[d.id] || []).map(fotkaNahrata)) };
         })) };
       });
     }
@@ -215,14 +228,28 @@
     var jeSkryta = function (id) { return (praca.skryte || []).indexOf(id) >= 0; };
     var obalka = function (d) { return (praca.obalky || {})[d.id] || d.obalka; };
     var fotkaSkryta = function (d, src) { return (((praca.fotky || {})[d.id] || {}).skryte || []).indexOf(src) >= 0; };
+    /* Štítok fotky: pri fotkách z kódu z prepisu v nastavení (stitky), pri nahratých priamo z fotky */
+    function stitok(p, d, f) { var s = (p.stitky || {})[d.id] || {}; return !f.nahrata && Object.prototype.hasOwnProperty.call(s, f.src) ? s[f.src] : (f.tag || ""); }
+    function nastavStitok(d, f, t) {
+      if (f.nahrata) {
+        var zoznamy = (praca.nove || []).map(function (r) { return r.fotky || []; }).concat(Object.keys(praca.pridane || {}).map(function (k) { return praca.pridane[k]; }));
+        zoznamy.forEach(function (z) { z.forEach(function (x) { if (x.id === f.id) x.tag = t; }); });
+      } else { praca.stitky = praca.stitky || {}; praca.stitky[d.id] = praca.stitky[d.id] || {}; praca.stitky[d.id][f.src] = t; }
+    }
 
     /* Čo sa uloží: celé poradie, nové realizácie, nahraté fotky a len to, čo sa líši od kódu. */
     function zostav(p) {
-      var n = { poradie: [], skryte: (p.skryte || []).slice(), obalky: {}, fotky: {}, nove: kopia(p.nove || []), pridane: {} };
+      var n = { poradie: [], skryte: (p.skryte || []).slice(), obalky: {}, fotky: {}, nove: kopia(p.nove || []), pridane: {}, stitky: {}, texty: {} };
+      Object.keys(p.texty || {}).forEach(function (k) { if (Object.keys(p.texty[k] || {}).length) n.texty[k] = kopia(p.texty[k]); });
       Object.keys(p.pridane || {}).forEach(function (k) { if ((p.pridane[k] || []).length) n.pridane[k] = kopia(p.pridane[k]); });
       vsetky(p).forEach(function (s) { poradieSkupiny(p, s).forEach(function (d) {
         n.poradie.push(d.id);
         if ((p.obalky || {})[d.id] && p.obalky[d.id] !== d.obalka) n.obalky[d.id] = p.obalky[d.id];
+        d.fotky.forEach(function (x) {
+          if (x.nahrata) return;
+          var t = stitok(p, d, x);
+          if (t !== (x.tag || "")) { n.stitky[d.id] = n.stitky[d.id] || {}; n.stitky[d.id][x.src] = t; }
+        });
         var f = (p.fotky || {})[d.id];
         if (f) {
           var por = fotkyDlazdice(p, d).map(function (x) { return x.src; }), povod = d.fotky.map(function (x) { return x.src; });
@@ -252,7 +279,7 @@
               '<button type="button" data-fotky="' + esc(d.id) + '">Úvodná fotka a fotky (' + d.fotky.length + ")</button>" +
               (d.vlastna
                 ? '<div class="riadok"><button type="button" data-uprav="' + esc(d.id) + '">Upraviť texty a fotky</button><button type="button" class="nebezpecne" data-zmaz="' + esc(d.id) + '">Zmazať</button></div>'
-                : '<button type="button" data-pridaj="' + esc(d.id) + '">Pridať fotky</button>') +
+                : '<div class="riadok"><button type="button" data-texty="' + esc(d.id) + '">Upraviť texty</button><button type="button" data-pridaj="' + esc(d.id) + '">Pridať fotky</button></div>') +
               "</div></article>";
           }).join("") + "</div></section>";
       }).join("");
@@ -275,10 +302,11 @@
       otvorene = id; var d = najdi(praca, id), ob = obalka(d), fs = fotkyDlazdice(praca, d);
       $("#dlgNazov").textContent = d.nazov;
       $("#dlgFotky").innerHTML = fs.map(function (f, i) {
-        var sk = fotkaSkryta(d, f.src), je = f.src === ob;
+        var sk = fotkaSkryta(d, f.src), je = f.src === ob, st = stitok(praca, d, f);
         return '<div class="fk' + (je ? " obalka" : "") + (sk ? " skryta" : "") + '"><div class="foto"><img src="' + esc(u(f.src)) + '" alt="" loading="lazy">' +
-          (f.tag ? '<span class="tag ' + esc(f.tag) + '">' + (f.tag === "pred" ? "Pred" : "Po") + "</span>" : "") + (je ? '<span class="hviezda">Úvodná</span>' : "") + "</div>" +
+          (st ? '<span class="tag ' + esc(st) + '">' + nazovStitku(st) + "</span>" : "") + (je ? '<span class="hviezda">Úvodná</span>' : "") + "</div>" +
           '<div class="telo"><div class="alt">' + esc(f.alt) + "</div>" +
+          '<label class="stitok-pole">Štítok na fotke<select data-fstitok="' + i + '">' + moznosti(st) + "</select></label>" +
           '<button type="button" data-obalka="' + esc(f.src) + '"' + (je ? " disabled" : "") + ">" + (je ? "Toto je úvodná fotka" : "Nastaviť ako úvodnú") + "</button>" +
           '<div class="riadok"><button type="button" data-fposun="' + i + ':-1"' + (i === 0 ? " disabled" : "") + ' aria-label="Fotku dopredu">&#8592;</button>' +
           '<button type="button" data-fposun="' + i + ':1"' + (i === fs.length - 1 ? " disabled" : "") + ' aria-label="Fotku dozadu">&#8594;</button></div>' +
@@ -293,19 +321,24 @@
       var r = rezim === "uprav" ? kopia((praca.nove || []).filter(function (x) { return x.id === id; })[0]) : null;
       ed = { rezim: rezim, id: id || ("cs-n-" + Math.random().toString(36).slice(2, 10)),
              fotky: rezim === "pridaj" ? kopia((praca.pridane || {})[id] || []) : (r ? r.fotky : []) };
-      $("#edNazov").textContent = rezim === "nova" ? "Nová realizácia" : rezim === "uprav" ? "Upraviť: " + r.nazov : "Pridať fotky: " + najdi(praca, id).nazov;
+      $("#edNazov").textContent = rezim === "nova" ? "Nová realizácia" : rezim === "uprav" ? "Upraviť: " + r.nazov : rezim === "texty" ? "Texty: " + najdi(praca, id).nazov : "Pridať fotky: " + najdi(praca, id).nazov;
       $("#edTexty").hidden = rezim === "pridaj";
+      $("#poleSkupina").hidden = $("#poleMeno").hidden = $("#edNahravanie").hidden = $("#edFotky").hidden = rezim === "texty";
+      $("#polePodpis").hidden = $("#edPovodneRiadok").hidden = rezim !== "texty";
       $("#edSkupina").innerHTML = zakl.map(function (s) { return "<option>" + esc(s.nazov) + "</option>"; }).join("");
       $("#edSkupina").value = r ? r.skupina : (skupina || zakl[0].nazov);
-      [["#edNazovDl", "nazov"], ["#edNadpis", "nadpis"], ["#edTyp", "typ"], ["#edPopis", "popis"], ["#edRecenzia", "recenzia"], ["#edMeno", "meno"]]
+      [["#edNazovDl", "nazov"], ["#edNadpis", "nadpis"], ["#edTyp", "typ"], ["#edPopis", "popis"], ["#edRecenzia", "recenzia"], ["#edMeno", "meno"], ["#edPodpis", "podpis"]]
         .forEach(function (x) { $(x[0]).value = r ? (r[x[1]] || "") : ""; });
+      if (rezim === "texty") vyplnTexty(Object.assign({}, najdi(praca, id).texty, (praca.texty || {})[id]));
       $("#edChyba").hidden = true; $("#edPostup").textContent = "Môžeš vybrať aj viac fotiek naraz. Pred nahraním sa samy zmenšia.";
       edFotky(); $("#ed").showModal();
     }
+    /* Texty realizácie z kódu: čo je na webe teraz (kód + Miriamine úpravy) */
+    function vyplnTexty(t) { POLIA.forEach(function (x) { $(x[0]).value = t[x[1]] || ""; }); }
     function edFotky() {
       $("#edFotky").innerHTML = ed.fotky.map(function (f, i) {
         return '<div class="fk"><div class="foto"><img src="' + url(f.id) + '" alt=""></div><div class="telo">' +
-          '<select data-etag="' + i + '" aria-label="Pred alebo po"><option value="po"' + (f.tag !== "pred" ? " selected" : "") + '>Po premene</option><option value="pred"' + (f.tag === "pred" ? " selected" : "") + ">Pred premenou</option></select>" +
+          '<select data-etag="' + i + '" aria-label="Štítok na fotke">' + moznosti(f.tag) + "</select>" +
           '<input type="text" data-ealt="' + i + '" maxlength="200" value="' + esc(f.alt) + '" placeholder="Čo je na fotke, napr. Obývačka po premene" aria-label="Popis fotky">' +
           '<button type="button" class="nebezpecne" data-ezmaz="' + i + '">Odstrániť fotku</button></div></div>';
       }).join("");
@@ -339,7 +372,7 @@
       (function dalsi(i) {
         if (i >= subory.length) {
           $("#edHotovo").disabled = false;
-          $("#edPostup").textContent = "Nahraté " + hotovo + " z " + subory.length + "." + (chyby.length ? " " + chyby.join(" ") : " Pri každej vyber Pred alebo Po a napíš, čo na nej je.");
+          $("#edPostup").textContent = "Nahraté " + hotovo + " z " + subory.length + "." + (chyby.length ? " " + chyby.join(" ") : " Pri každej vyber štítok (Pred, Po, Vizualizácia, Pôdorys) a napíš, čo na nej je.");
           return;
         }
         $("#edPostup").textContent = "Nahrávam " + (i + 1) + " z " + subory.length + "…";
@@ -366,8 +399,19 @@
       });
     }
     $("#edZrus").addEventListener("click", function () { $("#ed").close(); ed = null; });
+    $("#edPovodne").addEventListener("click", function () { if (ed) vyplnTexty(najdi(praca, ed.id).texty || {}); });
     $("#edHotovo").addEventListener("click", function () {
       var chyba = function (t) { $("#edChyba").textContent = t; $("#edChyba").hidden = false; $("#edChyba").scrollIntoView({ block: "nearest" }); };
+      if (ed.rezim === "texty") {   // uloží sa len to, čo sa líši od textov v kóde
+        var povod = najdi(praca, ed.id).texty || {}, nove = {}, rozdiel = {};
+        POLIA.forEach(function (x) { nove[x[1]] = $(x[0]).value.trim(); });
+        if (!nove.nazov) return chyba("Doplň názov na dlaždici.");
+        if (!nove.nadpis) return chyba("Doplň nadpis v okne.");
+        POLIA.forEach(function (x) { if (nove[x[1]] !== (povod[x[1]] || "")) rozdiel[x[1]] = nove[x[1]]; });
+        praca.texty = praca.texty || {};
+        if (Object.keys(rozdiel).length) praca.texty[ed.id] = rozdiel; else delete praca.texty[ed.id];
+        $("#ed").close(); ed = null; vykresli(); return;
+      }
       var stare = ed.rezim === "pridaj" ? ((praca.pridane || {})[ed.id] || []) : (((praca.nove || []).filter(function (x) { return x.id === ed.id; })[0] || {}).fotky || []);
       var ostali = ed.fotky.map(function (f) { return f.id; });
       stare.forEach(function (f) { if (ostali.indexOf(f.id) < 0) vycistiFotku(ed.id, url(f.id)); });
@@ -399,6 +443,7 @@
       else if (t.dataset.nova) editor("nova", null, t.dataset.nova);
       else if (t.dataset.uprav) editor("uprav", t.dataset.uprav);
       else if (t.dataset.pridaj) editor("pridaj", t.dataset.pridaj);
+      else if (t.dataset.texty) editor("texty", t.dataset.texty);
       else if (t.dataset.ezmaz) { ed.fotky.splice(+t.dataset.ezmaz, 1); edFotky(); }
       else if (t.dataset.zmaz) {
         if (!t.classList.contains("potvrd")) { t.classList.add("potvrd"); t.textContent = "Naozaj zmazať?"; return; }
@@ -433,6 +478,9 @@
           if (d.fotky.every(function (x) { return zoz.indexOf(x.src) >= 0; })) { t.checked = true; stav("V okne musí ostať aspoň jedna fotka.", "zle"); return; }
         }
         f.skryte = zoz; dialog(otvorene); vykresli();
+      } else if (t.dataset.fstitok) {
+        var d2 = najdi(praca, otvorene), f2 = fotkyDlazdice(praca, d2)[+t.dataset.fstitok];
+        if (f2) { nastavStitok(d2, f2, t.value); dialog(otvorene); vykresli(); }
       }
     });
     $("#dlgHotovo").addEventListener("click", function () { $("#dlg").close(); });

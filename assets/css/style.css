@@ -327,6 +327,9 @@ body.nav-open .mobile-menu a.m-link { animation: menuIn .5s var(--ease) forwards
 }
 .ba-tag.pred { background: rgba(38,32,25,.82); color: var(--paper); }
 .ba-tag.po { background: var(--brass); color: #fff; }
+/* štítky, ktoré si Miriam nastaví v správcovi realizácií (26. 11. 2026); farby pevné, aby sedeli na svetlom aj tmavom webe */
+.ba-tag.vizualizacia { background: #fff; color: #262019; }
+.ba-tag.podorys { background: #e9dfcf; color: #262019; box-shadow: inset 0 0 0 1px #856a44; }
 
 /* ---------- Problem / Qualify list ---------- */
 .split { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(2rem, 5vw, 5rem); align-items: start; }
