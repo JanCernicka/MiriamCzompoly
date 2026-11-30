@@ -39,7 +39,9 @@ export async function posledne(env) {
   return r ? { id: r.id, kedy: r.kedy, nastavenie: JSON.parse(r.nastavenie) } : null;
 }
 
-const RE_SKUPINA = /<div class="gallery-group reveal">\n\s*<div class="gg-label"><h3>([^<]+)<\/h3><span class="gg-count">[^<]*<\/span><\/div>\n\s*<div class="gallery-grid">\n([\s\S]*?)\n {10}<\/div>\n {8}<\/div>/g;
+const RE_SKUPINA = /<div class="gallery-group reveal"(?: hidden)?>\n\s*<div class="gg-label"><h3>([^<]+)<\/h3><span class="gg-count">[^<]*<\/span><\/div>\n\s*<div class="gallery-grid">\n([\s\S]*?)\n {10}<\/div>\n {8}<\/div>/g;
+/* Nahradí obsah mriežky jednej skupiny (aj prázdnej, napríklad Autorská tvorba bez realizácií). */
+const obsahSkupiny = (cele, novy) => cele.replace(/(<div class="gallery-grid">\n)[\s\S]*(\n {10}<\/div>\n {8}<\/div>)$/, (m, a, b) => a + novy + b);
 const RE_DLAZDICA = / {12}<button class="tile" data-modal="(cs-[\w-]+)"[\s\S]*?<\/button>\n?/g;
 const RE_OKNO = /<div class="modal" id="(cs-[\w-]+)"[\s\S]*?<div class="ba-gallery">\n([\s\S]*?)\n {10}<\/div>/g;
 const RE_FOTKA = / {12}<button type="button" class="ba-shot" data-full="([^"]+)"[^>]*>(?:<span class="ba-tag (\w+)">[^<]*<\/span>)?<img src="([^"]+)" alt="([^"]*)"[^>]*\/><\/button>\n?/g;
@@ -110,7 +112,9 @@ export function pridajNove(html, n) {
   html = html.replace('<div class="modal-overlay" role="presentation">\n', (m) => m + "\n" + nove.map(okno).join(""));
   html = html.replace(RE_SKUPINA, (cele, nazov, vnutro) => {
     const tu = nove.filter((r) => r.skupina === html_(nazov));
-    return tu.length ? cele.replace(vnutro, () => tu.map(dlazdica).join("") + vnutro) : cele;
+    if (!tu.length) return cele;
+    const dl = tu.map(dlazdica).join("");
+    return obsahSkupiny(cele, vnutro ? dl + vnutro : dl.replace(/\n$/, ""));
   });
   return html;
 }
@@ -202,8 +206,9 @@ export function over(skupiny, n) {
   if (!n || typeof n !== "object") return ["nastavenie chýba"];
   for (const id of n.poradie || []) if (!vsetky.has(id)) chyby.push(`neznáma realizácia ${id}`);
   for (const id of n.skryte || []) if (!vsetky.has(id)) chyby.push(`neznáma realizácia ${id}`);
-  for (const s of skupiny) {
-    if (!s.dlazdice.some((d) => !(n.skryte || []).includes(d.id))) chyby.push(`v skupine ${s.nazov} musí ostať aspoň jedna realizácia`);
+  for (const s of skupiny) {   // skupina z kódu musí niečo ukazovať; nová skupina (Autorská tvorba) môže byť prázdna, potom je skrytá
+    const zKodu = s.dlazdice.some((d) => !RE_ID_NOVEJ.test(d.id));
+    if (zKodu && !s.dlazdice.some((d) => !(n.skryte || []).includes(d.id))) chyby.push(`v skupine ${s.nazov} musí ostať aspoň jedna realizácia`);
   }
   for (const [id, src] of Object.entries(n.obalky || {})) {
     const d = vsetky.get(id);
@@ -303,7 +308,7 @@ export function uprav(html, n) {
   html = html.replace(RE_SKUPINA, (cele, nazov, vnutro) => {
     const dl = [...vnutro.matchAll(RE_DLAZDICA)].map((d) => ({ id: d[1], blok: d[0].endsWith("\n") ? d[0] : d[0] + "\n" }));
     let nove = zorad(dl, (d) => d.id, n.poradie).filter((d) => !skryte.has(d.id));
-    if (!nove.length) nove = dl;
+    if (!nove.length && dl.some((d) => !RE_ID_NOVEJ.test(d.id))) nove = dl;
     const bloky = nove.map((d) => {
       let blok = d.blok;
       const nazovDl = texty[d.id] && typeof texty[d.id].nazov === "string" ? texty[d.id].nazov.trim() : "";
@@ -316,7 +321,8 @@ export function uprav(html, n) {
       const alt = (altFotky[d.id] || {})[src];
       return blok.replace(/<img src="[^"]+" alt="([^"]*)"/, (m, starAlt) => `<img src="${esc(src)}" alt="${alt != null ? alt : starAlt}"`);
     });
-    return cele.replace(vnutro, () => bloky.join("").replace(/\n$/, ""))
+    return obsahSkupiny(cele, bloky.join("").replace(/\n$/, ""))
+      .replace(/^<div class="gallery-group reveal"(?: hidden)?>/, nove.length ? '<div class="gallery-group reveal">' : '<div class="gallery-group reveal" hidden>')
       .replace(/<span class="gg-count">[^<]*<\/span>/, `<span class="gg-count">${nove.length} ${tvar(nove.length)}</span>`);
   });
   return html;

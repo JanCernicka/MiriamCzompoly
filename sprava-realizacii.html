@@ -12,6 +12,7 @@
        a poradie fotiek v okne, pridá novú realizáciu a nahrá k nej fotky (aj k realizáciám z kódu).
        26. 11. 2026 (Miriam cez Jana): štítok každej fotky (Pred, Po, Vizualizácia, Pôdorys alebo bez štítku)
        a texty každej realizácie (názov, typ, nadpis, text pod fotkami, recenzia, podpis).
+       30. 11. 2026 (Jano): tretia skupina Autorská tvorba; kým je prázdna alebo celá skrytá, na webe nie je.
        Ukladá cez /api/realizacie do D1, fotky cez /api/realizacie-foto, functions/index.js podľa toho skladá galériu.
        Heslo je to isté ako do konzoly. Návod: /navod/sprava-realizacii.pdf -->
   <style>
@@ -266,7 +267,8 @@
       var sk = vsetky(praca);
       $("#skupiny").innerHTML = sk.map(function (s, si) {
         var por = poradieSkupiny(praca, s), vidno = por.filter(function (d) { return !jeSkryta(d.id); }).length, poc = 0;
-        return '<section class="skupina"><div class="skupina-hlava"><h2>' + esc(s.nazov) + "</h2><span>na webe " + vidno + " z " + por.length + "</span>" +
+        var pozn = !por.length ? "zatiaľ prázdna, na webe sa ukáže po pridaní prvej realizácie" : "na webe " + vidno + " z " + por.length + (vidno ? "" : ", skupina je na webe skrytá");
+        return '<section class="skupina"><div class="skupina-hlava"><h2>' + esc(s.nazov) + "</h2><span>" + pozn + "</span>" +
           '<button type="button" data-nova="' + esc(s.nazov) + '">+ Pridať novú realizáciu</button></div>' +
           '<div class="mriezka">' + por.map(function (d, i) {
             var skr = jeSkryta(d.id); if (!skr) poc++;
@@ -467,7 +469,8 @@
         if (!t.checked) {
           sk.push(id);
           var s = vsetky(praca).filter(function (g) { return g.dlazdice.some(function (d) { return d.id === id; }); })[0];
-          if (s.dlazdice.every(function (d) { return sk.indexOf(d.id) >= 0; })) { t.checked = true; stav("V skupine " + s.nazov + " musí ostať aspoň jedna realizácia.", "zle"); return; }
+          var zKodu = s.dlazdice.some(function (d) { return !d.vlastna; });   // Autorská tvorba môže byť celá skrytá, potom na webe nie je
+          if (zKodu && s.dlazdice.every(function (d) { return sk.indexOf(d.id) >= 0; })) { t.checked = true; stav("V skupine " + s.nazov + " musí ostať aspoň jedna realizácia.", "zle"); return; }
         }
         praca.skryte = sk; vykresli();
       } else if (t.dataset.fskry) {

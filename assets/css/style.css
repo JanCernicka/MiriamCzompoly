@@ -441,6 +441,7 @@ body.nav-open .mobile-menu a.m-link { animation: menuIn .5s var(--ease) forwards
 
 /* ---------- Realizácie / gallery ---------- */
 .gallery-group { margin-bottom: 3rem; }
+.gallery-group[hidden] { display: none; }
 .gallery-group:last-of-type { margin-bottom: 0; }
 .gg-label { display: flex; align-items: baseline; gap: 0.8rem; margin-bottom: 1.3rem; }
 .gg-label h3 { font-size: 1.4rem; }
