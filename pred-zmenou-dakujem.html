@@ -8,8 +8,12 @@
        Jano 12. 11.: menej textu, žiadny tvrdý predaj hneď, ponuka ako „mám pre teba riešenie“ s postupom,
        presviedčať e-mailami (vybral jemnú variantu, ostatné dve sú zrušené).
        Miriam 13. 11.: namiesto služby za 400 € diagnostika, podnadpis a popis rovnaký ako v e-maile Z1.
-       Miriam 16. 11.: vrch stránky podľa jej znenia, „Tvoje poradie krokov“ všade s veľkým T a tučne, veta o poradí pred nadpisom diagnostiky.
-       Celé poradie krokov je na /pred-zmenou-poradie (aj odkaz z e-mailu). Len náhľad. -->
+       Miriam 16. 11.: „Tvoje poradie krokov“ všade s veľkým T a tučne, veta o poradí pri diagnostike.
+       Jano 1. 12.: e-book „Kým podpíšeš preberací protokol“ (len novostavba). Studeným prvý, vlažným pod diagnostikou.
+       Jano 1. 12.: vzhľad podľa návrhu 1 (ako stránka pre horúcich, navrhy/dakujem.html), ale hore len hnedý pruh
+       „Odoslané“ bez zeleného boxu, nad e-bookom „Svojpomocne“ s odznakom „Odporúčam začať tu“ namiesto štítku
+       „E-book pre kupujúcich…“, bez zoznamu „39 strán“, len bolesti.
+       Celé poradie krokov je na /pred-zmenou-poradie (aj odkaz z e-mailu). -->
   <meta name="robots" content="noindex, nofollow" />
   <meta name="theme-color" content="#262019" />
   <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml" />
@@ -18,86 +22,63 @@
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/assets/css/profil.css" />
   <style>
-    .nahlad-pruh{background:#2f6b4f;color:#fff;text-align:center;font-size:13.5px;line-height:1.4;padding:8px 16px}
-    main section{border-top:0}
-    .hotovo{padding:34px 0 8px;text-align:center}
-    .fajka{width:54px;height:54px;border-radius:50%;background:#e7f3ec;color:#2f6b4f;display:flex;align-items:center;justify-content:center;margin:0 auto 14px;font-size:26px;font-weight:800}
-    .hotovo h1{font-size:30px;line-height:1.1;margin:0 0 8px;text-wrap:balance}
-    .hotovo .mail{font-size:15px;color:var(--sivy);margin:0}
-    .teaser{margin:26px 0 0;padding:22px 20px;border-radius:18px;background:var(--karta);text-align:center}
-    .teaser .stitok{display:block;font-size:12px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--akcent-tmavy);margin-bottom:6px}
-    .teaser .hlavna{font-family:var(--display);font-size:30px;line-height:1.1;color:var(--tma);margin:0 0 10px;text-wrap:balance}
-    .teaser .viac{font-size:14.5px;color:var(--sivy);margin:0}
-    .teaser a{font-weight:700}
-    .teaser .btn{margin-top:14px}
-    /* Tvoje poradie krokov má v nadpise vyčnievať (Jano 16. 11.): zvyšok nadpisu tenší, názov hrubý. */
-    .hotovo h1{font-weight:500}
-    .hotovo h1 strong{font-weight:700}
-    .riesenie strong{font-weight:700}
-    .pp{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:16px 0 6px}
+    /* hnedý pruh hore, ako na stránke pre horúcich */
+    .pruh .ok{flex:0 0 auto;color:#9fe0bd;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+    .stitok{display:block;font-size:12px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--akcent-tmavy);margin-bottom:6px}
+    .hero{text-align:left;padding:22px 0 32px}
+    .hero h1{font-size:33px;text-align:left}
+    .hero .sub{text-align:left;text-wrap:pretty}
+    .hero .btn{margin-top:6px}
+    h2{font-size:30px}
+    h2 strong,h1 strong{font-weight:700}
+    .pas{background:var(--karta)}
+    .uvod strong{color:var(--tma)}
+    /* štítok ponuky: „Svojpomocne“ / „S Miriam“, odporúčaná má odznak */
+    .ponuka{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+    .ponuka .stitok{margin:0}
+    .odznak{font-size:12px;font-weight:800;background:var(--zlata);color:var(--tma);border-radius:999px;padding:4px 10px;white-space:nowrap}
+    .biela{background:#fff;border:1px solid var(--linka);border-radius:16px;padding:16px}
+    .mockup-obal{margin:0 0 4px;border-radius:16px;overflow:hidden;background:#fff;border:1px solid var(--linka)}
+    .mockup{display:block;width:100%;height:auto}
+    h3{font-family:var(--sans);font-size:16.5px;font-weight:700;margin:22px 0 10px;line-height:1.3}
+    .bolesti{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+    .bolesti li{display:grid;grid-template-columns:26px 1fr;gap:10px;font-size:15.5px;line-height:1.45;color:var(--text);background:#fff;border:1px solid var(--linka);border-radius:14px;padding:12px 14px}
+    .bolesti li::before{content:"!";width:24px;height:24px;border-radius:50%;background:#fff;border:1.5px solid var(--zlata);color:var(--akcent-tmavy);font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center;margin-top:1px}
+    .bolesti b{color:var(--tma)}
+    .kupit{margin-top:18px}
+    .kupit .btn{margin-top:14px}
+    .cena{display:flex;align-items:baseline;gap:10px}
+    .cena .suma{font-family:var(--display);font-size:44px;font-weight:600;color:var(--tma);line-height:1}
+    .cena .k{font-size:14px;color:var(--sivy)}
+    .drobne-p{font-size:13.5px;color:var(--sivy);margin:10px 0 0;text-align:center}
+    .pp{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0}
     .pp figure{margin:0;position:relative}
-    .pp img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:12px;display:block;background:#eee}
+    .pp img{width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;border-radius:12px;display:block;background:#eee}
     .pp img[src*="podorys"]{object-fit:contain;background:#fff;border:1px solid var(--linka)}
     .pp b{position:absolute;left:8px;top:8px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;background:rgba(255,255,255,.92);color:var(--tma);padding:2px 8px;border-radius:999px}
     .pp figure + figure b{background:var(--tma);color:#fff}
-    .pp-popis{font-size:13.5px;color:var(--sivy);margin:0}
-    .riesenie{padding:34px 0 44px}
-    .riesenie .kopa{margin:6px 0 22px}
-    .riesenie .pp{margin-top:0}
-    .medzi{height:1px;background:var(--linka);margin:26px 0}
-    .riesenie .stitok{display:block;text-align:center;font-size:12px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--akcent-tmavy);margin-bottom:6px}
-    .riesenie h2{text-align:center;font-size:34px;margin:0 0 4px}
-    .riesenie .podnadpis{text-align:center;font-size:16.5px;font-weight:600;color:var(--tma);margin:0 0 14px}
-    .riesenie .uvod-r{text-align:center;font-size:16px;color:var(--text);margin:0 auto 22px;max-width:30em}
-    .postup{list-style:none;padding:0;margin:0 0 22px;display:grid;gap:0;counter-reset:p}
-    .postup li{counter-increment:p;display:grid;grid-template-columns:40px 1fr;gap:12px;position:relative;padding-bottom:16px}
-    .postup li::before{content:counter(p);width:36px;height:36px;border-radius:50%;border:1.5px solid var(--tma);color:var(--tma);font-weight:800;display:flex;align-items:center;justify-content:center;background:#fff;z-index:1}
-    .postup li:not(:last-child)::after{content:"";position:absolute;left:17px;top:36px;bottom:0;width:1.5px;background:var(--linka)}
-    .postup p{margin:0;padding-top:7px;font-size:15.5px;line-height:1.45;color:var(--text)}
-    .postup p b{color:var(--tma)}
-    .ceny{display:flex;justify-content:center;gap:12px 34px;flex-wrap:wrap;margin:4px 0 8px}
-    .ceny div{display:flex;flex-direction:column;align-items:center}
-    .ceny .suma{font-family:var(--display);font-size:42px;font-weight:600;color:var(--tma);line-height:1}
-    .ceny .k{font-size:14.5px;color:var(--sivy);margin-top:4px}
-    .cena-pozn{text-align:center;font-size:14.5px;color:var(--sivy);margin:0 auto 18px;max-width:28em}
-    .bez{text-align:center;font-size:13.5px;color:var(--sivy);margin:10px 0 0}
+    .pp-popis{font-size:13.5px;color:var(--sivy);margin:6px 0 0}
+    .postup{list-style:none;padding:0;margin:0;display:grid;gap:8px;counter-reset:p}
+    .postup li{counter-increment:p;position:relative;padding:12px 14px 12px 50px;border:1px solid var(--linka);border-radius:14px;background:#fff;font-size:15px;line-height:1.45;color:var(--text)}
+    .postup li::before{content:counter(p);position:absolute;left:14px;top:12px;width:24px;height:24px;border-radius:50%;background:var(--akcent);color:var(--tma);font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center}
+    .postup b{color:var(--tma)}
+    .diag-ceny{margin-top:18px}
+    .diag-ceny .btn{margin-top:16px}
+    .ceny{display:flex;gap:12px 30px;flex-wrap:wrap}
+    .ceny div{display:flex;flex-direction:column}
+    .ceny .suma{font-family:var(--display);font-size:40px;font-weight:600;color:var(--tma);line-height:1}
+    .ceny .k{font-size:14px;color:var(--sivy);margin-top:4px}
+    .cena-pozn{font-size:13.5px;color:var(--sivy);margin:10px 0 0}
     .odpoved{display:none;background:#eef6f1;border:1px solid #cfe5d8;border-radius:14px;padding:14px 16px;color:var(--tma);font-size:15.5px;margin-top:12px}
     .odpoved.vidno{display:block}
     .odpoved b{display:block;margin-bottom:2px}
-    .nahlad-pozn{font-size:12.5px;color:var(--sivy);margin:8px 0 0}
-    /* E-book „Kým podpíšeš preberací protokol“ (Jano 1. 12. 2026): studeným hneď pod okienkom, vlažným pod diagnostikou.
-       Len pri novostavbe (verzia A): na obálke je „E-book pre kupujúcich bytu v novostavbe“.
-       Predáva sa 39-stranová vyplniteľná verzia (Drive „Kym-podpises-preberaci-protokol-vyplnitelny.pdf“), nie 11-stranový checklist. */
-    .kniha{padding:30px 0 40px}
-    .kniha .stitok{display:block;text-align:center;font-size:12px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--akcent-tmavy);margin-bottom:6px}
-    .kniha h2{text-align:center;font-size:34px;margin:0 0 6px;text-wrap:balance}
-    .kniha .podnadpis{text-align:center;font-size:16.5px;font-weight:600;color:var(--tma);margin:0 auto 6px;max-width:26em;text-wrap:balance}
-    .kniha .uvod-k{text-align:center;font-size:15.5px;color:var(--text);margin:0 auto 4px;max-width:30em}
-    .kniha .mockup{display:block;width:calc(100% + 24px);max-width:none;margin:4px -12px 6px;height:auto}
-    .kniha h3{font-family:var(--sans);font-size:16.5px;font-weight:700;margin:0 0 10px;color:var(--tma)}
-    .bolesti{list-style:none;padding:0;margin:0 0 22px;display:grid;gap:10px}
-    .bolesti li{display:grid;grid-template-columns:26px 1fr;gap:10px;font-size:15.5px;line-height:1.45;color:var(--text)}
-    .bolesti li::before{content:"!";width:24px;height:24px;border-radius:50%;background:var(--karta);border:1.5px solid var(--zlata);color:var(--akcent-tmavy);font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center;margin-top:1px}
-    .bolesti b{color:var(--tma)}
-    .fazy{list-style:none;padding:16px 18px;margin:0 0 22px;border-radius:16px;background:var(--karta);display:grid;gap:8px}
-    .fazy li{display:grid;grid-template-columns:34px 1fr;gap:8px;font-size:15px;color:var(--text)}
-    .fazy span{font-family:var(--display);font-size:20px;font-weight:600;color:var(--akcent-tmavy);line-height:1.1}
-    .fazy .hlava{display:block;font-size:13.5px;color:var(--sivy);margin-bottom:2px}
-    .kniha .cena{display:flex;justify-content:center;align-items:baseline;gap:10px;margin:0 0 4px}
-    .kniha .cena .suma{font-family:var(--display);font-size:46px;font-weight:600;color:var(--tma);line-height:1}
-    .kniha .cena .k{font-size:14.5px;color:var(--sivy)}
-    .kniha .btn{margin-top:12px}
-    .kniha .platba{text-align:center;font-size:13.5px;color:var(--sivy);margin:10px 0 0}
-    main .kniha + .riesenie, main .riesenie + .kniha{border-top:1px solid var(--linka)}
+    .kopa{margin-top:6px}
   </style>
 </head>
 <body>
 
-  <main>
-    <section class="hotovo"><div class="obal" id="hore"></div></section>
-    <section class="riesenie" id="riesenie"><div class="obal" id="dole"></div></section>
-    <section class="kniha" id="kniha" hidden><div class="obal" id="knihaObal"></div></section>
-  </main>
+  <div class="pruh"><div class="obal"><span class="ok">&#10003; Odoslané</span><span class="co">Tvoje poradie krokov je v e-maile</span></div></div>
+  <main id="obsah"></main>
 
   <footer class="paticka">
     <div class="obal">
@@ -118,31 +99,67 @@
     var u = P.ulozene();
     if (!u) { location.replace("/pred-zmenou"); return; }   // bez odoslaných otázok tu nemá čo vidieť
     var v = P.VERZIE[u.o.situacia], pr = v.pribeh;
+    /* E-book len pri novostavbe (na obálke „E-book pre kupujúcich bytu v novostavbe“). Studeným prvý, vlažným druhý. */
+    var ebook = u.o.situacia === "a", studena = P.teplota(u.o) === "studena", ebookPrvy = ebook && studena;
+    function ponuka(nazov, odporucam) {
+      return '<div class="ponuka"><span class="stitok">' + nazov + '</span>' + (odporucam ? '<span class="odznak">Odporúčam začať tu</span>' : "") + '</div>';
+    }
 
-    $("#hore").innerHTML = '<div class="fajka" aria-hidden="true">&#10003;</div><h1>' + (u.meno ? esc(u.meno) + ", " : "") + '<strong>Tvoje poradie krokov</strong> ti práve odišlo do e-mailu</h1>' +
-      '<p class="mail">' + (u.email ? "Na " + esc(u.email) + ". " : "") + 'Ak ho do pár minút nevidíš, pozri aj do spamu.</p>' +
-      '<div class="teaser"><span class="stitok">Ako prvé</span><p class="hlavna">' + esc(v.hlavna) + '</p>' +
-      '<p class="viac">V e-maile nájdeš päť krokov v poradí a tri najdrahšie chyby v tvojej situácii.</p>' +
-      '<a class="btn btn--obrys" href="/pred-zmenou-poradie?' + P.doAdresy(u.o, u.meno) + '"><span>Pozrieť <strong>Tvoje poradie krokov</strong></span></a></div>';
+    var hore =
+      '<section class="hero"><div class="obal">' +
+        '<span class="stitok">Ako prvé</span>' +
+        '<h1>' + esc(v.hlavna) + '</h1>' +
+        '<p class="sub">V e-maile nájdeš päť krokov v poradí a tri najdrahšie chyby v tvojej situácii.</p>' +
+        '<a class="btn" href="/pred-zmenou-poradie?' + P.doAdresy(u.o, u.meno) + '"><span>Pozrieť <strong>Tvoje poradie krokov</strong></span></a>' +
+      '</div></section>';
+
+    /* Bolesti sú z 39-stranovej vyplniteľnej verzie (úvod, kapitoly 2, 4 a 5), doslova alebo skoro doslova. FAPI má cenu 19 €.
+       🔴 Nie z 11-stranového checklistu, ten v bode o betónovom strope tvrdí opak. */
+    var kniha = !ebook ? "" :
+      '<section class="' + (ebookPrvy ? "pas" : "") + '"><div class="obal">' +
+        ponuka("Svojpomocne", ebookPrvy) +
+        '<h2>Kým podpíšeš preberací protokol</h2>' +
+        '<p class="uvod">Čo si vypýtať od developera a čo rozhodnúť skôr, než je to drahé alebo nemožné.</p>' +
+        '<div class="mockup-obal"><img class="mockup" src="/assets/img/ebook-kym-podpises.jpg" width="1400" height="1046" loading="lazy" alt="E-book Kým podpíšeš preberací protokol"></div>' +
+        '<h3>Najdrahšie chyby sa nerobia pri preberaní. Robia sa skôr:</h3>' +
+        '<ul class="bolesti">' +
+          '<li><span><b>Uzávierka klientskych zmien prejde skôr, než o nej vieš.</b> Po nej sa veci buď nedajú, alebo za sumu, ktorá s pôvodnou cenou zmeny nemá nič spoločné.</span></li>' +
+          '<li><span><b>Z pôdorysu nevyčítaš, kde začína okno.</b> Rátaš so 110 cm, pri preberaní je to 90 a komoda, sedačka aj posteľ sa bijú s oknom.</span></li>' +
+          '<li><span><b>Jeden vypínač pri dverách obývačky.</b> Večer svieti všetko alebo nič. Oddelené svetelné okruhy sa riešia pred betonážou, potom je to pracné a drahé.</span></li>' +
+          '<li><span><b>Záclony nemáš kam zavesiť.</b> Strop je plný rozvodov a garniža sa nemá kam ukotviť, ak si nad oknom nevypýtaš voľnú zónu.</span></li>' +
+        '</ul>' +
+        '<div class="biela kupit">' +
+          '<div class="cena"><span class="suma">19 €</span><span class="k">e-book v PDF na vyplnenie</span></div>' +
+          '<a class="btn' + (ebookPrvy ? "" : " btn--obrys") + '" href="https://form.fapi.cz/?path=729f3fc7-48f0-4672-9a34-e0478e139e9c" target="_blank" rel="noopener"><span>Chcem e-book za 19 €</span></a>' +
+          '<p class="drobne-p">Platba bankovým prevodom.</p>' +
+        '</div>' +
+      '</div></section>';
 
     /* Texty diagnostiky sú Miriamine z 13. 11. (e-mail Z1 a E5), doslova. */
-    $("#dole").innerHTML =
-      '<p class="uvod-r"><strong>Tvoje poradie krokov</strong> ti povie, v akom poradí rozhodovať. Nepovie, čo konkrétne urobiť u teba. To riešim na diagnostike.</p>' +
-      '<h2>Interiérová diagnostika</h2>' +
-      '<p class="podnadpis">90-minútová konzultácia u teba doma alebo online</p>' +
-      '<div class="pp"><figure><b>Pred</b><img src="' + pr.pred[0] + '" alt="' + esc(pr.pred[1]) + '"></figure><figure><b>Po</b><img src="' + pr.po[0] + '" alt="' + esc(pr.po[1]) + '"></figure></div>' +
-      '<p class="pp-popis">' + esc(pr.nadpis) + ": " + esc(pr.text) + "</p>" +
-      '<div class="medzi" aria-hidden="true"></div>' +
-      '<ol class="postup">' +
-        '<li><p><b>Prejdeme spolu celý priestor</b> a povieš mi, ako v ňom chceš žiť.</p></li>' +
-        '<li><p><b>Pomenujem, čo v ňom nefunguje</b> a prečo.</p></li>' +
-        '<li><p><b>Do 3 dní dostaneš písomné zhrnutie:</b> čo riešiť prvé, čo počká a čo prestať kupovať.</p></li></ol>' +
-      '<div class="kopa" id="kopa"></div>' +
-      '<div class="ceny"><div><span class="suma">290 €</span><span class="k">u teba doma</span></div><div><span class="suma">250 €</span><span class="k">online</span></div></div>' +
-      '<p class="cena-pozn">Do 25 km od Trnavy je cesta v cene. Ak potom pokračuješ projektom, sumu ti odpočítam.</p>' +
-      '<button class="btn btn--obrys" type="button" id="zaujem">Chcem vedieť viac</button>' +
-      '<p class="bez">Podrobnosti a voľné termíny ti pošlem e-mailom a rozhodneš sa, keď budeš chcieť.</p>' +
-      '<div class="odpoved" id="odpoved"><b>&#10003; Pošlem ti všetko e-mailom</b>Nájdeš tam, ako diagnostika prebieha, a odkaz na voľné termíny.</div>';
+    var diag =
+      '<section class="' + (ebookPrvy ? "" : "pas") + '"><div class="obal">' +
+        ponuka("S Miriam", ebook && !studena) +
+        '<h2>Interiérová diagnostika</h2>' +
+        '<p class="uvod">90-minútová konzultácia u teba doma alebo online. <strong>Tvoje poradie krokov</strong> ti povie, v akom poradí rozhodovať. Nepovie, čo konkrétne urobiť u teba. To riešim na diagnostike.</p>' +
+        '<div class="pp"><figure><b>Pred</b><img src="' + pr.pred[0] + '" alt="' + esc(pr.pred[1]) + '"></figure><figure><b>Po</b><img src="' + pr.po[0] + '" alt="' + esc(pr.po[1]) + '"></figure></div>' +
+        '<p class="pp-popis">' + esc(pr.nadpis) + ": " + esc(pr.text) + "</p>" +
+        '<h3>Ako prebieha</h3>' +
+        '<ol class="postup">' +
+          '<li><b>Prejdeme spolu celý priestor</b> a povieš mi, ako v ňom chceš žiť.</li>' +
+          '<li><b>Pomenujem, čo v ňom nefunguje</b> a prečo.</li>' +
+          '<li><b>Do 3 dní dostaneš písomné zhrnutie:</b> čo riešiť prvé, čo počká a čo prestať kupovať.</li></ol>' +
+        '<div class="biela diag-ceny">' +
+          '<div class="ceny"><div><span class="suma">290 €</span><span class="k">u teba doma</span></div><div><span class="suma">250 €</span><span class="k">online</span></div></div>' +
+          '<p class="cena-pozn">Do 25 km od Trnavy je cesta v cene. Ak potom pokračuješ projektom, sumu ti odpočítam.</p>' +
+          '<button class="btn' + (ebookPrvy ? " btn--obrys" : "") + '" type="button" id="zaujem">Chcem vedieť viac</button>' +
+          '<p class="drobne-p bez">Podrobnosti a voľné termíny ti pošlem e-mailom a rozhodneš sa, keď budeš chcieť.</p>' +
+          '<div class="odpoved" id="odpoved"><b>&#10003; Pošlem ti všetko e-mailom</b>Nájdeš tam, ako diagnostika prebieha, a odkaz na voľné termíny.</div>' +
+        '</div>' +
+      '</div></section>';
+
+    var recenzie = '<section><div class="obal"><h2>Čo hovoria klienti</h2><div class="kopa" id="kopa"></div></div></section>';
+
+    $("#obsah").innerHTML = hore + (ebookPrvy ? kniha + diag : diag + kniha) + recenzie;
 
     /* „Chcem vedieť viac“: značka pz-zaujem v GHL, workflow pošle hneď e-mail Z1 (16. 11. 2026). */
     $("#zaujem").addEventListener("click", function () {
@@ -153,38 +170,6 @@
         .catch(function () { b.disabled = false; $(".bez").textContent = "Nepodarilo sa, skús to prosím ešte raz. Alebo mi napíš na dizajn@miriamczompoly.sk."; });
     });
     try { PROFIL.recenzie("#kopa", 3); } catch (e) { /* stránka beží aj bez recenzií */ }
-
-    /* E-book pre novostavbu (Jano 1. 12. 2026). Studení: hneď pod okienkom, pred diagnostikou.
-       Vlažní: pod diagnostikou, diagnostika je pre nich prvá. Bolesti sú z 39-stranovej vyplniteľnej verzie
-       (úvod, kapitoly 2, 4 a 5), doslova alebo skoro doslova. FAPI má cenu 19 €. */
-    if (u.o.situacia === "a") {
-      var studena = P.teplota(u.o) === "studena", kniha = $("#kniha");
-      $("#knihaObal").innerHTML =
-        '<span class="stitok">E-book pre kupujúcich bytu v novostavbe</span>' +
-        '<h2>Kým podpíšeš preberací protokol</h2>' +
-        '<p class="podnadpis">Čo si vypýtať od developera a čo rozhodnúť skôr, než je to drahé alebo nemožné.</p>' +
-        (studena ? "" : '<p class="uvod-k">Ak na diagnostiku ešte nie je čas, začni týmto checklistom.</p>') +
-        '<img class="mockup" src="/assets/img/ebook-kym-podpises.jpg" width="1400" height="1046" loading="lazy" alt="E-book Kým podpíšeš preberací protokol, checklist pre novostavbu">' +
-        '<h3>Pri novostavbe sa najdrahšie chyby nerobia pri preberaní. Robia sa skôr:</h3>' +
-        '<ul class="bolesti">' +
-          '<li><span><b>Uzávierka klientskych zmien prejde skôr, než o nej vieš.</b> Po nej sa veci buď nedajú, alebo za sumu, ktorá s pôvodnou cenou zmeny nemá nič spoločné.</span></li>' +
-          '<li><span><b>Z pôdorysu nevyčítaš, kde začína okno.</b> Rátaš so 110 cm, pri preberaní je to 90 a komoda, sedačka aj posteľ sa bijú s oknom.</span></li>' +
-          '<li><span><b>Jeden vypínač pri dverách obývačky.</b> Večer svieti všetko alebo nič. Oddelené svetelné okruhy sa riešia pred betonážou, potom je to pracné a drahé.</span></li>' +
-          '<li><span><b>Záclony nemáš kam zavesiť.</b> Strop je plný rozvodov a garniža sa nemá kam ukotviť, ak si nad oknom nevypýtaš voľnú zónu.</span></li>' +
-        '</ul>' +
-        '<ul class="fazy"><li class="hlava">39 strán, zoradené podľa toho, kedy sa čo musí riešiť:</li>' +
-          '<li><span>01</span>Pred uzávierkou zmien: podklady od developera, nábytok, elektrina, strop a garniže, voda, priečky a dvere, podlahy, okná</li>' +
-          '<li><span>02</span>Čo sa oplatí zmeniť a čo nie: tri otázky pred každou zmenou</li>' +
-          '<li><span>03</span>Po uzávierke: čo sa dá ešte zachrániť</li>' +
-          '<li><span>04</span>Pri preberaní: čo merať, kontrolovať a odniesť si</li>' +
-          '<li><span>05</span>Pracovné listy na vyplnenie: tabuľka klientskych zmien a hotové e-maily developerovi</li>' +
-        '</ul>' +
-        '<div class="cena"><span class="suma">19 €</span><span class="k">e-book v PDF na vyplnenie</span></div>' +
-        '<a class="btn' + (studena ? "" : " btn--obrys") + '" href="https://form.fapi.cz/?path=729f3fc7-48f0-4672-9a34-e0478e139e9c" target="_blank" rel="noopener"><span>Chcem e-book za 19 €</span></a>' +
-        '<p class="platba">Platba bankovým prevodom.</p>';
-      if (studena) $("#riesenie").before(kniha); else $("#riesenie").after(kniha);
-      kniha.hidden = false;
-    }
   })();
   </script>
 </body>

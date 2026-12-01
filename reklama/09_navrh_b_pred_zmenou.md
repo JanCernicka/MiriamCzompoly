@@ -93,6 +93,8 @@ Prehľad na schválenie: https://claude.ai/artifact/1PorcykXwE6paCU5GRwddd
 - **E-book na stránke po otázkach (Jano 1. 12.)**: „Kým podpíšeš preberací protokol“, 🔴 39-stranová vyplniteľná verzia (Drive `Kym-podpises-preberaci-protokol-vyplnitelny.pdf`, hnedá obálka, 12 kapitol a pracovné listy). 11-stranový `10. Kym podpises preberaci protokol.pdf` je skrátený checklist a v jednom bode tvrdí opak (betónový strop), nepoužívať. Studení: okienko, e-book, potom diagnostika. Vlažní: okienko, diagnostika, potom e-book. Len verzia A (novostavba). Mockup z Higgsfieldu podľa hnedej obálky `assets/img/ebook-kym-podpises.jpg`. FAPI `https://form.fapi.cz/?path=729f3fc7-48f0-4672-9a34-e0478e139e9c` ukazuje 19,00 €, len bankový prevod, štát predvolene Spojené štáty.
 - 🔴 Jano chcel „zľava z 30 € na 19 €“. Na stránke je len 19 €: e-book sa od 16. 11. predáva za 19 € (E3a, FAPI), a pri oznámení zľavy musí byť ako pôvodná cena najnižšia cena za posledných 30 dní. Čaká na Janovo rozhodnutie.
 
+- **Vzhľad stránky po otázkach (Jano 1. 12.)**: 3 návrhy na `navrhy/dakujem.html`, Jano vybral návrh 1 (ako stránka pre horúcich) s úpravami: hore len hnedý pruh „Odoslané“ bez zeleného boxu, nad e-bookom „Svojpomocne“ s odznakom „Odporúčam začať tu“ (pri diagnostike „S Miriam“, odznak má tá, čo je prvá), bez zoznamu „39 strán“, len bolesti. Hlavná ponuka je v béžovom páse.
+
 **Otvorené**
 - Jano zapne kampaň sám jedným klikom. V tej chvíli vypnúť Plán (on alebo my na jeho slovo).
 - Označenie AI na reklamách (AI hlas, AI premeny, AI zábery): rozhoduje Jano, zatiaľ vypnuté.
