@@ -109,9 +109,15 @@ Prehľad na schválenie: https://claude.ai/artifact/1PorcykXwE6paCU5GRwddd
   - Overené naostro (Janov testovací kontakt, termíny priradené Janovi, aby Miriam nedostávala upozornenia): pripomienka presne hodinu pred, po presune termínu raz a v nový čas (18:03 na 17:56: SMS 16:56:01, o 17:03 nič), zrušený termín (bez ručného vyradenia) pripomienku nedostane, nová rezervácia po zrušení ju dostane (17:35:02). Ostrý test cez stránku (8. 12. 13:00): termín v novom kalendári aj v Google, značky, karta, poznámka, E1, potvrdenie e-mailom aj SMS, Miriam bez SMS. Všetko zmazané.
   - 🔴 Pri teste neplatí `toNotify: false` (vypne aj workflowy) a SMS z workflowu má v API prázdny typ správy, hľadá sa podľa `source: workflow`. Zapísané v GHLtool `lievik/04_NAPOJENIE.md`.
 
-- **SPUSTENÉ 1. 12. 2026 o 18:47**  (Jano: „môžeš to všetko zapnúť a môžeš zároveň vypnúť tú starú kampaň a zapnúť túto novú“): kampaň `120251479197190477` ACTIVE, všetkých 28 reklám ACTIVE (Meta schválila, žiadna zamietnutá), Plán `120250960912100477` PAUSED. Plán v ten deň minul 9,87 €. Označenie AI na reklamách ostalo vypnuté.
+- **SPUSTENÉ 1. 12. 2026 o 18:47**  (Jano: „môžeš to všetko zapnúť a môžeš zároveň vypnúť tú starú kampaň a zapnúť túto novú“): kampaň `120251479197190477` ACTIVE, všetkých 28 reklám ACTIVE (Meta schválila, žiadna zamietnutá), Plán `120250960912100477` PAUSED. Plán v ten deň minul 9,87 €. Označenie AI vtedy ešte nebolo, doplnené v ten istý večer (nižšie).
+
+- **Označenie AI zapnuté 1. 12. 2026 o 19:50** (Jano: „to oznacenie tam musi byt?“, po odporúčaní dvoch krokov „ked tak sprav len tu 2.“, teda len označenie v Mete, bez viditeľného nápisu vo videu): všetkých 28 reklám má `self_ai_disclosure` OPT_IN (`generative_asset_spec.transparency_metadata.self_disclosure`).
+  - Označenie sa dá nastaviť len pri vytvorení kreatívy, preto má každá reklama novú kreatívu: rovnaký text, nadpis, popis, video, náhľad, CTA, odkaz s `utm_content` a vypnuté Advantage+ úpravy. ID reklám ostali, staré kreatívy ostali v účte.
+  - Postup: pilot PZ-P1, potom 3 dávky po 9 (výmena kreatívy ako koncept, potom zverejnenie konceptov naraz).
+  - Kontrola naživo o 19:51: 28 z 28 reklám má novú kreatívu, 19 ACTIVE (schválené), 9 IN_PROCESS (posledná dávka v kontrole), žiadna zamietnutá.
+  - Mapovanie stará/nová kreatíva pre každú reklamu: `reklama/09_ai_oznacenie_kreativy.tsv`.
 
 **Otvorené**
-- Označenie AI na reklamách (AI hlas, AI premeny, AI zábery): rozhoduje Jano, zatiaľ vypnuté.
+- Posledných 9 reklám po doplnení označenia AI ešte v kontrole Mety (stav 1. 12. 19:51), skontrolovať, či žiadna nebola zamietnutá.
 - E-maily chodia z `dizajn@lc.shapelesai.com`, nie z Miriaminej domény.
 - `plan.miriamczompoly.sk` ukazuje v DNS na webhouse, HTTPS nefunguje. Plán vedie na www/profil, reklamy to nerozbíja.
