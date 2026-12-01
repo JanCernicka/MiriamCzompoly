@@ -87,6 +87,9 @@ Prehľad na schválenie: https://claude.ai/artifact/1PorcykXwE6paCU5GRwddd
   - 28 reklám (14 úvodov bez hudby a `-hudba`), názov = kód videa = `utm_content`, odkaz `…/pred-zmenou?utm_source=facebook&utm_medium=paid&utm_campaign=pred-zmenou&utm_content=<kód>`. Všetky vylepšenia Mety vypnuté. ID reklám sú v prehľade.
 - **Jano 1. 12.**: PZ najprv 20 €/deň, potom „Zmeň to na 15 € na deň“, Plán `120250960912100477` (15 €/deň) pozastaviť v tej istej chvíli, keď sa PZ spustí. „Do konca mesiaca“ platí do 31. 12., pripomienka naplánovaná na 31. 12. 9:00.
 
+- Telefón do formulára na `/pred-zmenou` **nepridávať** (Jano 1. 12., po zvážení: „nedavaj tam to cislo“). Telefón dávajú len horúci pri rezervácii hovoru.
+- Tlačidlá „Chcem / Získať Tvoje poradie krokov“: medzera pred `<strong>` mizla, lebo `.btn` je flex. Text je v jednom `<span>` (1. 12.).
+
 **Otvorené**
 - Jano zapne kampaň sám jedným klikom. V tej chvíli vypnúť Plán (on alebo my na jeho slovo).
 - Označenie AI na reklamách (AI hlas, AI premeny, AI zábery): rozhoduje Jano, zatiaľ vypnuté.
