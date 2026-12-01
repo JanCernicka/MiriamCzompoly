@@ -109,8 +109,9 @@ Prehľad na schválenie: https://claude.ai/artifact/1PorcykXwE6paCU5GRwddd
   - Overené naostro (Janov testovací kontakt, termíny priradené Janovi, aby Miriam nedostávala upozornenia): pripomienka presne hodinu pred, po presune termínu raz a v nový čas (18:03 na 17:56: SMS 16:56:01, o 17:03 nič), zrušený termín (bez ručného vyradenia) pripomienku nedostane, nová rezervácia po zrušení ju dostane (17:35:02). Ostrý test cez stránku (8. 12. 13:00): termín v novom kalendári aj v Google, značky, karta, poznámka, E1, potvrdenie e-mailom aj SMS, Miriam bez SMS. Všetko zmazané.
   - 🔴 Pri teste neplatí `toNotify: false` (vypne aj workflowy) a SMS z workflowu má v API prázdny typ správy, hľadá sa podľa `source: workflow`. Zapísané v GHLtool `lievik/04_NAPOJENIE.md`.
 
+- **SPUSTENÉ 1. 12. 2026 o 18:47**  (Jano: „môžeš to všetko zapnúť a môžeš zároveň vypnúť tú starú kampaň a zapnúť túto novú“): kampaň `120251479197190477` ACTIVE, všetkých 28 reklám ACTIVE (Meta schválila, žiadna zamietnutá), Plán `120250960912100477` PAUSED. Plán v ten deň minul 9,87 €. Označenie AI na reklamách ostalo vypnuté.
+
 **Otvorené**
-- Jano zapne kampaň sám jedným klikom. V tej chvíli vypnúť Plán (on alebo my na jeho slovo).
 - Označenie AI na reklamách (AI hlas, AI premeny, AI zábery): rozhoduje Jano, zatiaľ vypnuté.
 - E-maily chodia z `dizajn@lc.shapelesai.com`, nie z Miriaminej domény.
 - `plan.miriamczompoly.sk` ukazuje v DNS na webhouse, HTTPS nefunguje. Plán vedie na www/profil, reklamy to nerozbíja.
