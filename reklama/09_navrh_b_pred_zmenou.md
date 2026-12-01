@@ -81,14 +81,14 @@ Prehľad na schválenie: https://claude.ai/artifact/1PorcykXwE6paCU5GRwddd
 
 - **Videá na stránkach**: `assets/video/pz-vsl.mp4` nad otázkami na `/pred-zmenou`, `pz-hovor.mp4` nad časmi na `/pred-zmenou-hovor` (plagáty `*-poster.jpg`, obsluha `assets/js/profil-video.js`). `functions/_middleware.js` vyrezáva Range (206) pre `/assets/video/*.mp4`, inak iPhone video nepustí. Overené naživo na www.
 - **Živý test 1. 12.** (vlažná + horúca): značky, polia, poznámka, karta, E1, Z1 o 6 s, stránka s hovorom, Pixel Lead na oboch ďakovných stránkach. Rezervácia hovoru naostro neskúšaná (SMS Miriam). Testovacie kontakty sa po overení H1 mažú.
-- **Meta, nezverejnený koncept** (zverejnenie = `ads_activate_entity` na kampaň, ide rovno naostro):
+- **Meta, zverejnené ako vypnutá kampaň 1. 12. 14:13** (Jano: „nedavaj to tam ako koncept ako vypnutu kampan na jeden klik“). Kampaň PAUSED, zostava a 28 reklám ACTIVE, takže ju zapne jeden prepínač pri kampani:
   - kampaň `120251479197190477`, 15 €/deň na kampani (Jano 1. 12. zmenil z 20 €), Leads, najnižšie náklady
   - zostava `120251479198010477`: rovnaké oblasti ako Plán, ženy 30-65, rozšírenie publika zapnuté, vylúčené AT/CZ/HU, Lead cez pixel `2324280084711918`, 7d klik / 1d zobrazenie
   - 28 reklám (14 úvodov bez hudby a `-hudba`), názov = kód videa = `utm_content`, odkaz `…/pred-zmenou?utm_source=facebook&utm_medium=paid&utm_campaign=pred-zmenou&utm_content=<kód>`. Všetky vylepšenia Mety vypnuté. ID reklám sú v prehľade.
 - **Jano 1. 12.**: PZ najprv 20 €/deň, potom „Zmeň to na 15 € na deň“, Plán `120250960912100477` (15 €/deň) pozastaviť v tej istej chvíli, keď sa PZ spustí. „Do konca mesiaca“ platí do 31. 12., pripomienka naplánovaná na 31. 12. 9:00.
 
 **Otvorené**
-- Janovo „spusti“.
+- Jano zapne kampaň sám jedným klikom. V tej chvíli vypnúť Plán (on alebo my na jeho slovo).
 - Označenie AI na reklamách (AI hlas, AI premeny, AI zábery): rozhoduje Jano, zatiaľ vypnuté.
 - E-maily chodia z `dizajn@lc.shapelesai.com`, nie z Miriaminej domény.
 - `plan.miriamczompoly.sk` ukazuje v DNS na webhouse, HTTPS nefunguje. Plán vedie na www/profil, reklamy to nerozbíja.
