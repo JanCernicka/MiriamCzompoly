@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Návrhy: stránka po otázkach (studení a vlažní)</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root{--tma:#262019;--text:#3a332b;--sivy:#6F6557;--linka:#E4D9C6;--karta:#F8F4EE;--zlata:#D9C29C}
+    *{box-sizing:border-box}
+    body{margin:0;font-family:Inter,system-ui,sans-serif;color:var(--text);background:#fff;font-size:16px;line-height:1.5}
+    .hlava{max-width:1500px;margin:0 auto;padding:26px 20px 6px}
+    h1{font-size:26px;line-height:1.15;color:var(--tma);margin:0 0 6px}
+    .hlava p{margin:0 0 6px;color:var(--sivy);max-width:60em}
+    .prepinac{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 4px}
+    .prepinac button{font:inherit;font-size:15px;font-weight:700;border:1.5px solid var(--tma);background:#fff;color:var(--tma);border-radius:999px;padding:8px 16px;cursor:pointer}
+    .prepinac button[aria-pressed="true"]{background:var(--tma);color:#fff}
+    .rad{max-width:1500px;margin:0 auto;padding:12px 20px 40px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:26px}
+    .ram{min-width:0}
+    .ram h2{font-size:18px;color:var(--tma);margin:0 0 2px}
+    .ram p{font-size:14px;color:var(--sivy);margin:0 0 10px;min-height:3em}
+    .telefon{width:100%;max-width:400px;border:10px solid #1d1915;border-radius:38px;overflow:hidden;background:#fff;box-shadow:0 18px 40px rgba(38,32,25,.18)}
+    .telefon iframe{display:block;width:100%;height:760px;border:0}
+    .ram a{display:inline-block;margin-top:10px;font-size:14px;font-weight:700;color:var(--tma)}
+    .ram.teraz h2{color:var(--sivy)}
+  </style>
+</head>
+<body>
+  <div class="hlava">
+    <h1>Stránka po otázkach pre studených a vlažných: 3 návrhy</h1>
+    <p>Obsah je všade rovnaký ako na ostrej stránke, mení sa len to, ako je poskladaný. Vľavo je pre porovnanie to, čo beží teraz. V každom rámčeku sa dá posúvať. Napíš číslo, ktorý chceš, prípadne čo z ktorého zobrať.</p>
+    <p>Ukážka je pre novostavbu (verzia A), lebo len tam je e-book. Tlačidlo „Chcem vedieť viac“ v návrhoch nič neodosiela.</p>
+    <div class="prepinac" role="group" aria-label="Skupina">
+      <button type="button" data-t="studeny" aria-pressed="true">Studený: e-book prvý</button>
+      <button type="button" data-t="vlazny" aria-pressed="false">Vlažný: diagnostika prvá</button>
+    </div>
+  </div>
+  <div class="rad">
+    <div class="ram teraz"><h2>Teraz</h2><p>Ostrá stránka, ako ju vidí zákazník dnes.</p><div class="telefon"><iframe data-src="/pred-zmenou-dakujem?" title="Teraz"></iframe></div><a data-href="/pred-zmenou-dakujem?" target="_blank" rel="noopener">Otvoriť na celú obrazovku</a></div>
+    <div class="ram"><h2>Návrh 1: Ako stránka pre horúcich</h2><p>Tmavý pruh hore, zelená správa o e-maile, nadpisy vľavo, hlavná ponuka v béžovom páse, body v orámovaných kartách.</p><div class="telefon"><iframe data-src="/navrhy/dakujem-navrh?n=1&" title="Návrh 1"></iframe></div><a data-href="/navrhy/dakujem-navrh?n=1&" target="_blank" rel="noopener">Otvoriť na celú obrazovku</a></div>
+    <div class="ram"><h2>Návrh 2: Dve karty, dve cesty</h2><p>Hore krátke potvrdenie a „Ako prvé“. Pod tým e-book a diagnostika, každá vo vlastnej karte s hlavičkou, cenou a tlačidlom. Odporúčaná má odznak.</p><div class="telefon"><iframe data-src="/navrhy/dakujem-navrh?n=2&" title="Návrh 2"></iframe></div><a data-href="/navrhy/dakujem-navrh?n=2&" target="_blank" rel="noopener">Otvoriť na celú obrazovku</a></div>
+    <div class="ram"><h2>Návrh 3: Cesta v krokoch</h2><p>Zvislá čiara s číslami. Krok 1 (poradie krokov) je hotový a zelený, krok 2 je odporúčaný ďalší krok, krok 3 tá druhá možnosť.</p><div class="telefon"><iframe data-src="/navrhy/dakujem-navrh?n=3&" title="Návrh 3"></iframe></div><a data-href="/navrhy/dakujem-navrh?n=3&" target="_blank" rel="noopener">Otvoriť na celú obrazovku</a></div>
+  </div>
+  <script>
+  (function () {
+    var Q = { studeny: "v=a&k=neskor&h=nic&r=do5&m=Jana", vlazny: "v=a&k=m36&h=nic&r=r5_15&m=Jana" };
+    function nastav(t) {
+      document.querySelectorAll(".prepinac button").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.t === t)); });
+      document.querySelectorAll("iframe[data-src]").forEach(function (f) { f.src = f.dataset.src + Q[t]; });
+      document.querySelectorAll("a[data-href]").forEach(function (a) { a.href = a.dataset.href + Q[t]; });
+    }
+    document.querySelectorAll(".prepinac button").forEach(function (b) { b.addEventListener("click", function () { nastav(b.dataset.t); }); });
+    nastav("studeny");
+  })();
+  </script>
+</body>
+</html>

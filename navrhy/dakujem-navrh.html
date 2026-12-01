@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Návrh stránky po otázkach · Miriam Czompoly</title>
+  <!-- Návrhy vzhľadu /pred-zmenou-dakujem (Jano 1. 12. 2026: „neľúbi sa mi ten dizajn… je to len nahodené,
+       horúci je graficky príjemnejší, má oddeľovacie štvorce“). Obsah je rovnaký ako na ostrej stránke,
+       líši sa len rozloženie. ?n=1|2|3 vyberá návrh, ostatné parametre ako ostrá stránka (v, k, h, r, m).
+       Nič neodosiela: „Chcem vedieť viac“ tu nerobí nič. -->
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#262019" />
+  <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/css/profil.css" />
+  <style>
+    /* ---------- spoločné ---------- */
+    .stitok{display:block;font-size:12px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--akcent-tmavy);margin-bottom:6px}
+    .mockup{display:block;width:100%;height:auto;border-radius:14px}
+    .bolesti{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+    .bolesti li{display:grid;grid-template-columns:26px 1fr;gap:10px;font-size:15.5px;line-height:1.45;color:var(--text)}
+    .bolesti li::before{content:"!";width:24px;height:24px;border-radius:50%;background:#fff;border:1.5px solid var(--zlata);color:var(--akcent-tmavy);font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center;margin-top:1px}
+    .bolesti b{color:var(--tma)}
+    .obsah{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+    .obsah li{display:grid;grid-template-columns:30px 1fr;gap:8px;font-size:15px;line-height:1.4;color:var(--text)}
+    .obsah span{font-family:var(--display);font-size:19px;font-weight:600;color:var(--akcent-tmavy);line-height:1.1}
+    .cena{display:flex;align-items:baseline;gap:10px}
+    .cena .suma{font-family:var(--display);font-size:44px;font-weight:600;color:var(--tma);line-height:1;font-variant-numeric:lining-nums}
+    .cena .k{font-size:14px;color:var(--sivy)}
+    .drobne-p{font-size:13.5px;color:var(--sivy);margin:10px 0 0;text-align:center}
+    .pp{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0}
+    .pp figure{margin:0;position:relative}
+    .pp img{width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;border-radius:12px;display:block;background:#eee}
+    .pp img[src*="podorys"]{object-fit:contain;background:#fff;border:1px solid var(--linka)}
+    .pp b{position:absolute;left:8px;top:8px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;background:rgba(255,255,255,.92);color:var(--tma);padding:2px 8px;border-radius:999px}
+    .pp figure + figure b{background:var(--tma);color:#fff}
+    .pp-popis{font-size:13.5px;color:var(--sivy);margin:6px 0 0}
+    .ceny{display:flex;gap:12px 30px;flex-wrap:wrap}
+    .ceny div{display:flex;flex-direction:column}
+    .ceny .suma{font-family:var(--display);font-size:40px;font-weight:600;color:var(--tma);line-height:1;font-variant-numeric:lining-nums}
+    .ceny .k{font-size:14px;color:var(--sivy);margin-top:4px}
+    .kopa{margin-top:6px}
+    h1 strong,h2 strong{font-weight:700}
+
+    /* =========================================================
+       NÁVRH 1: Ako stránka pre horúcich. Tmavý pruh, zelená správa, nadpisy vľavo,
+       béžový pás pre hlavnú ponuku, body v orámovaných kartách.
+       ========================================================= */
+    .n1 .pruh .ok{color:#9fe0bd;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+    .n1 .hero{text-align:left;padding:18px 0 30px}
+    .n1 .odislo{background:#eef6f1;border:1px solid #cfe5d8;border-radius:12px;padding:10px 14px;font-size:15px;color:var(--tma);margin:0 0 18px}
+    .n1 .odislo a{font-weight:600}
+    .n1 .hero h1{font-size:33px;text-align:left}
+    .n1 .hero .sub{text-align:left;text-wrap:pretty}
+    .n1 .hero .btn{margin-top:6px}
+    .n1 h2{font-size:30px}
+    .n1 .pas{background:var(--karta)}
+    .n1 .pas .uvod{margin:0 0 16px}
+    .n1 .biela{background:#fff;border:1px solid var(--linka);border-radius:16px;padding:16px}
+    .n1 .mockup-obal{margin:0 0 18px;border-radius:16px;overflow:hidden;background:#fff;border:1px solid var(--linka)}
+    .n1 .mockup{border-radius:0}
+    .n1 h3{font-family:var(--sans);font-size:16.5px;font-weight:700;margin:22px 0 10px}
+    .n1 .bolesti li{background:#fff;border:1px solid var(--linka);border-radius:14px;padding:12px 14px}
+    .n1 .kupit{margin-top:18px}
+    .n1 .kupit .btn{margin-top:14px}
+    .n1 .postup{margin-top:16px}
+    .n1 .diag-ceny{margin:18px 0 0}
+    .n1 .diag-ceny .btn{margin-top:16px}
+    .n1 .vyber{margin:16px 0 0}
+
+    /* =========================================================
+       NÁVRH 2: Dve karty, dve cesty. Hore potvrdenie, pod ním dve samostatné ponuky,
+       každá v rámčeku s tmavou hlavičkou. Odporúčaná má odznak.
+       ========================================================= */
+    .n2 main section{border-top:0}
+    .n2 .vrch{padding:26px 0 8px}
+    .n2 .potvrd{display:grid;grid-template-columns:44px 1fr;gap:12px;align-items:center;margin:0 0 16px}
+    .n2 .potvrd i{width:44px;height:44px;border-radius:50%;background:#e7f3ec;color:#2f6b4f;display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:800;font-size:21px}
+    .n2 .potvrd h1{font-size:25px;margin:0;line-height:1.12}
+    .n2 .potvrd p{margin:2px 0 0;font-size:14px;color:var(--sivy)}
+    .n2 .prve{border-left:3px solid var(--akcent);padding:2px 0 2px 16px;margin:0 0 6px}
+    .n2 .prve .hlavna{font-family:var(--display);font-size:26px;line-height:1.12;color:var(--tma);margin:0 0 8px}
+    .n2 .prve p{font-size:15px;color:var(--sivy);margin:0 0 6px}
+    .n2 .prve a{font-weight:700}
+    .n2 .cesty{padding:22px 0 10px}
+    .n2 .cesty h2{font-size:28px;margin:0 0 4px}
+    .n2 .cesty .uvod{margin:0 0 18px}
+    .n2 .karta{position:relative;border:1.5px solid var(--linka);border-radius:20px;overflow:hidden;background:#fff;margin:0 0 22px;box-shadow:0 14px 34px rgba(38,32,25,.10)}
+    .n2 .karta.hlavna-k{border-color:var(--tma)}
+    .n2 .k-hlava{background:var(--tma);color:#fff;padding:14px 18px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+    .n2 .karta:not(.hlavna-k) .k-hlava{background:var(--karta);color:var(--tma)}
+    .n2 .k-hlava small{font-size:12px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--zlata)}
+    .n2 .karta:not(.hlavna-k) .k-hlava small{color:var(--akcent-tmavy)}
+    .n2 .odznak{font-size:12px;font-weight:800;background:var(--zlata);color:var(--tma);border-radius:999px;padding:4px 10px;white-space:nowrap}
+    .n2 .k-telo{padding:18px}
+    .n2 .k-telo h3{font-size:27px;margin:0 0 4px}
+    .n2 .k-telo .pod{font-size:15px;font-weight:600;color:var(--tma);margin:0 0 14px}
+    .n2 .mockup{margin:0 0 16px;background:#fff}
+    .n2 .k-telo .bolesti{margin:0 0 16px}
+    .n2 .k-telo .obsah{margin:0 0 16px;padding:14px;border-radius:14px;background:var(--karta)}
+    .n2 .k-noha{border-top:1px solid var(--linka);padding:16px 18px 18px;background:#fdfbf8}
+    .n2 .k-noha .btn{margin-top:12px}
+    .n2 .postup{margin:16px 0 0}
+    .n2 .recenzie-s{padding:30px 0 40px;border-top:1px solid var(--linka)}
+
+    /* =========================================================
+       NÁVRH 3: Cesta v krokoch. Zvislá čiara a čísla vľavo, každý krok v karte.
+       Krok 1 je hotový (zelený), ďalšie nasledujú.
+       ========================================================= */
+    .n3 main section{border-top:0}
+    .n3 .vrch{padding:26px 0 6px}
+    .n3 .vrch h1{font-size:30px;margin:0 0 6px;text-wrap:balance}
+    .n3 .vrch p{font-size:15px;color:var(--sivy);margin:0}
+    .n3 .cesta{list-style:none;margin:0;padding:18px 0 10px;position:relative}
+    .n3 .krok{position:relative;padding:0 0 26px 46px}
+    .n3 .krok::before{content:"";position:absolute;left:15px;top:34px;bottom:0;width:2px;background:var(--linka)}
+    .n3 .krok:last-child::before{display:none}
+    .n3 .cislo{position:absolute;left:0;top:0;width:32px;height:32px;border-radius:50%;background:#fff;border:2px solid var(--tma);color:var(--tma);font-weight:800;font-size:15px;display:flex;align-items:center;justify-content:center}
+    .n3 .krok.hotovy .cislo{background:#2f6b4f;border-color:#2f6b4f;color:#fff}
+    .n3 .krok-stitok{font-size:12px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--akcent-tmavy);margin:5px 0 8px;display:block}
+    .n3 .krok.hotovy .krok-stitok{color:#2f6b4f}
+    .n3 .k3{border:1.5px solid var(--linka);border-radius:18px;padding:16px;background:#fff}
+    .n3 .krok.hotovy .k3{background:#f4faf6;border-color:#cfe5d8}
+    .n3 .krok.dalsi .k3{border-color:var(--tma);box-shadow:0 14px 34px rgba(38,32,25,.10)}
+    .n3 .k3 h2{font-size:26px;margin:0 0 4px}
+    .n3 .k3 .hlavna{font-family:var(--display);font-size:24px;line-height:1.12;color:var(--tma);margin:0 0 8px}
+    .n3 .k3 .pod{font-size:15px;font-weight:600;color:var(--tma);margin:0 0 12px}
+    .n3 .k3 p.malo{font-size:15px;color:var(--sivy);margin:0 0 12px}
+    .n3 .mockup{margin:0 0 14px;border-radius:12px}
+    .n3 .k3 .bolesti{margin:0 0 14px}
+    .n3 .k3 .obsah{margin:0 0 14px;padding:12px;border-radius:12px;background:var(--karta)}
+    .n3 .k3 .btn{margin-top:12px}
+    .n3 .k3 .postup{margin:14px 0 0}
+    .n3 .recenzie-s{padding:20px 0 40px;border-top:1px solid var(--linka)}
+    .n3 .odkaz-p{font-weight:700;font-size:15.5px}
+
+    /* číslovaný postup (spoločný) */
+    .postup{list-style:none;padding:0;margin:0;display:grid;gap:8px;counter-reset:p}
+    .postup li{counter-increment:p;position:relative;padding:12px 14px 12px 50px;border:1px solid var(--linka);border-radius:14px;background:#fff;font-size:15px;line-height:1.45;color:var(--text)}
+    .postup li::before{content:counter(p);position:absolute;left:14px;top:12px;width:24px;height:24px;border-radius:50%;background:var(--akcent);color:var(--tma);font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center}
+    .postup b{color:var(--tma)}
+  </style>
+</head>
+<body>
+  <div id="stranka"></div>
+  <footer class="paticka">
+    <div class="obal">
+      <div><b>Miriam Czompoly</b>, interiérový dizajn · Trnava</div>
+      <nav><a href="/gdpr" target="_blank" rel="noopener">Ochrana osobných údajov</a></nav>
+    </div>
+  </footer>
+  <script src="/assets/js/profil-data.js"></script>
+  <script src="/assets/js/pred-zmenou-data.js"></script>
+  <script>
+  (function () {
+    "use strict";
+    var P = window.PZ, esc = P.esc, q = new URLSearchParams(location.search);
+    var n = q.get("n") || "1";
+    var u = P.zAdresy(location.search) || P.zAdresy("?v=a&k=neskor&h=nic&r=do5&m=Jana");
+    var v = P.VERZIE[u.o.situacia], pr = v.pribeh, meno = u.meno ? esc(u.meno) : "";
+    var studena = P.teplota(u.o) === "studena", ebook = u.o.situacia === "a";
+    var poradieUrl = "/pred-zmenou-poradie?" + P.doAdresy(u.o, u.meno);
+    var FAPI = "https://form.fapi.cz/?path=729f3fc7-48f0-4672-9a34-e0478e139e9c";
+    document.body.className = "n" + n;
+
+    /* ---------- texty, rovnaké ako na ostrej stránke ---------- */
+    var T = {
+      odislo: "<strong>Tvoje poradie krokov</strong> ti práve odišlo do e-mailu",
+      spam: "Ak ho do pár minút nevidíš, pozri aj do spamu.",
+      viac: "V e-maile nájdeš päť krokov v poradí a tri najdrahšie chyby v tvojej situácii.",
+      bolesti:
+        '<ul class="bolesti">' +
+        '<li><span><b>Uzávierka klientskych zmien prejde skôr, než o nej vieš.</b> Po nej sa veci buď nedajú, alebo za sumu, ktorá s pôvodnou cenou zmeny nemá nič spoločné.</span></li>' +
+        '<li><span><b>Z pôdorysu nevyčítaš, kde začína okno.</b> Rátaš so 110 cm, pri preberaní je to 90 a komoda, sedačka aj posteľ sa bijú s oknom.</span></li>' +
+        '<li><span><b>Jeden vypínač pri dverách obývačky.</b> Večer svieti všetko alebo nič. Oddelené svetelné okruhy sa riešia pred betonážou, potom je to pracné a drahé.</span></li>' +
+        '<li><span><b>Záclony nemáš kam zavesiť.</b> Strop je plný rozvodov a garniža sa nemá kam ukotviť, ak si nad oknom nevypýtaš voľnú zónu.</span></li></ul>',
+      obsah:
+        '<ul class="obsah">' +
+        '<li><span>01</span>Pred uzávierkou zmien: podklady od developera, nábytok, elektrina, strop a garniže, voda, priečky a dvere, podlahy, okná</li>' +
+        '<li><span>02</span>Čo sa oplatí zmeniť a čo nie: tri otázky pred každou zmenou</li>' +
+        '<li><span>03</span>Po uzávierke: čo sa dá ešte zachrániť</li>' +
+        '<li><span>04</span>Pri preberaní: čo merať, kontrolovať a odniesť si</li>' +
+        '<li><span>05</span>Pracovné listy na vyplnenie: tabuľka klientskych zmien a hotové e-maily developerovi</li></ul>',
+      mockup: '<img class="mockup" src="/assets/img/ebook-kym-podpises.jpg" width="1400" height="1046" loading="lazy" alt="E-book Kým podpíšeš preberací protokol">',
+      cenaEbook: '<div class="cena"><span class="suma">19 €</span><span class="k">e-book v PDF na vyplnenie</span></div>',
+      btnEbook: function (obrys) { return '<a class="btn' + (obrys ? " btn--obrys" : "") + '" href="' + FAPI + '" target="_blank" rel="noopener"><span>Chcem e-book za 19 €</span></a>'; },
+      platba: '<p class="drobne-p">Platba bankovým prevodom.</p>',
+      diagUvod: "<strong>Tvoje poradie krokov</strong> ti povie, v akom poradí rozhodovať. Nepovie, čo konkrétne urobiť u teba. To riešim na diagnostike.",
+      diagPod: "90-minútová konzultácia u teba doma alebo online",
+      pp: '<div class="pp"><figure><b>Pred</b><img src="' + pr.pred[0] + '" alt="' + esc(pr.pred[1]) + '"></figure><figure><b>Po</b><img src="' + pr.po[0] + '" alt="' + esc(pr.po[1]) + '"></figure></div>' +
+          '<p class="pp-popis">' + esc(pr.nadpis) + ": " + esc(pr.text) + "</p>",
+      postup: '<ol class="postup">' +
+        '<li><b>Prejdeme spolu celý priestor</b> a povieš mi, ako v ňom chceš žiť.</li>' +
+        '<li><b>Pomenujem, čo v ňom nefunguje</b> a prečo.</li>' +
+        '<li><b>Do 3 dní dostaneš písomné zhrnutie:</b> čo riešiť prvé, čo počká a čo prestať kupovať.</li></ol>',
+      ceny: '<div class="ceny"><div><span class="suma">290 €</span><span class="k">u teba doma</span></div><div><span class="suma">250 €</span><span class="k">online</span></div></div>' +
+            '<p class="drobne-p" style="text-align:left">Do 25 km od Trnavy je cesta v cene. Ak potom pokračuješ projektom, sumu ti odpočítam.</p>',
+      btnDiag: function (obrys) { return '<button class="btn' + (obrys ? " btn--obrys" : "") + '" type="button" data-zaujem>Chcem vedieť viac</button>'; },
+      bez: '<p class="drobne-p">Podrobnosti a voľné termíny ti pošlem e-mailom a rozhodneš sa, keď budeš chcieť.</p>'
+    };
+
+    /* =================== NÁVRH 1 =================== */
+    function navrh1() {
+      var ebookSek = !ebook ? "" :
+        '<section class="' + (studena ? "pas" : "") + '"><div class="obal">' +
+          '<span class="stitok">E-book pre kupujúcich bytu v novostavbe</span>' +
+          '<h2>Kým podpíšeš preberací protokol</h2>' +
+          '<p class="uvod">Čo si vypýtať od developera a čo rozhodnúť skôr, než je to drahé alebo nemožné.</p>' +
+          '<div class="mockup-obal">' + T.mockup + '</div>' +
+          '<h3>Najdrahšie chyby sa nerobia pri preberaní. Robia sa skôr:</h3>' + T.bolesti +
+          '<h3>39 strán, v poradí, v akom to treba riešiť</h3><div class="biela">' + T.obsah + '</div>' +
+          '<div class="biela kupit">' + T.cenaEbook + T.btnEbook(!studena) + T.platba + '</div>' +
+        '</div></section>';
+      var diagSek =
+        '<section class="' + (studena && ebook ? "" : "pas") + '"><div class="obal">' +
+          '<span class="stitok">Ďalší krok s Miriam</span>' +
+          '<h2>Interiérová diagnostika</h2>' +
+          '<p class="uvod">' + T.diagPod + '. ' + T.diagUvod + '</p>' +
+          T.pp +
+          '<h3>Ako prebieha</h3>' + T.postup +
+          '<div class="biela diag-ceny">' + T.ceny + T.btnDiag(studena && ebook) + T.bez + '</div>' +
+        '</div></section>';
+      return '<div class="pruh"><div class="obal"><span class="ok">&#10003; Odoslané</span><span class="co">Tvoje poradie krokov je v e-maile</span></div></div>' +
+        '<main><section class="hero"><div class="obal">' +
+          '<p class="odislo">&#10003; ' + (meno ? meno + ", " : "") + T.odislo + '. ' + T.spam + '</p>' +
+          '<span class="stitok">Ako prvé</span>' +
+          '<h1>' + esc(v.hlavna) + '</h1>' +
+          '<p class="sub">' + T.viac + '</p>' +
+          '<a class="btn" href="' + poradieUrl + '"><span>Pozrieť <strong>Tvoje poradie krokov</strong></span></a>' +
+        '</div></section>' +
+        (studena ? ebookSek + diagSek : diagSek + ebookSek) +
+        '<section><div class="obal"><h2>Čo hovoria klienti</h2><div class="kopa" id="kopa"></div></div></section></main>';
+    }
+
+    /* =================== NÁVRH 2 =================== */
+    function kartaEbook(hlavna) {
+      return '<div class="karta' + (hlavna ? " hlavna-k" : "") + '">' +
+        '<div class="k-hlava"><small>Svojpomocne</small>' + (hlavna ? '<span class="odznak">Odporúčam začať tu</span>' : "") + '</div>' +
+        '<div class="k-telo"><h3>Kým podpíšeš preberací protokol</h3>' +
+          '<p class="pod">E-book pre kupujúcich bytu v novostavbe. Čo si vypýtať od developera a čo rozhodnúť skôr, než je to drahé alebo nemožné.</p>' +
+          T.mockup + T.bolesti + T.obsah + '</div>' +
+        '<div class="k-noha">' + T.cenaEbook + T.btnEbook(!hlavna) + T.platba + '</div></div>';
+    }
+    function kartaDiag(hlavna) {
+      return '<div class="karta' + (hlavna ? " hlavna-k" : "") + '">' +
+        '<div class="k-hlava"><small>S Miriam</small>' + (hlavna ? '<span class="odznak">Odporúčam začať tu</span>' : "") + '</div>' +
+        '<div class="k-telo"><h3>Interiérová diagnostika</h3>' +
+          '<p class="pod">' + T.diagPod + '</p>' +
+          '<p style="font-size:15px;margin:0 0 14px">' + T.diagUvod + '</p>' +
+          T.pp + T.postup + '</div>' +
+        '<div class="k-noha">' + T.ceny + T.btnDiag(!hlavna) + T.bez + '</div></div>';
+    }
+    function navrh2() {
+      var karty = !ebook ? kartaDiag(true) : (studena ? kartaEbook(true) + kartaDiag(false) : kartaDiag(true) + kartaEbook(false));
+      return '<main><section class="vrch"><div class="obal">' +
+          '<div class="potvrd"><i>&#10003;</i><div><h1>' + (meno ? meno + ", " : "") + T.odislo + '</h1><p>' + T.spam + '</p></div></div>' +
+          '<div class="prve"><span class="stitok">Ako prvé</span><p class="hlavna">' + esc(v.hlavna) + '</p><p>' + T.viac + '</p>' +
+          '<a href="' + poradieUrl + '">Pozrieť Tvoje poradie krokov →</a></div>' +
+        '</div></section>' +
+        '<section class="cesty"><div class="obal"><h2>Ako pokračovať</h2><p class="uvod">' + (ebook ? "Dve cesty, vyber si tú, ktorá ti sedí." : "Keď budeš chcieť ísť ďalej.") + '</p>' + karty + '</div></section>' +
+        '<section class="recenzie-s"><div class="obal"><h2>Čo hovoria klienti</h2><div class="kopa" id="kopa"></div></div></section></main>';
+    }
+
+    /* =================== NÁVRH 3 =================== */
+    function krokEbook(c, dalsi) {
+      return '<li class="krok' + (dalsi ? " dalsi" : "") + '"><span class="cislo">' + c + '</span>' +
+        '<span class="krok-stitok">' + (dalsi ? "Ďalší krok, svojpomocne" : "Alebo svojpomocne") + '</span>' +
+        '<div class="k3"><h2>Kým podpíšeš preberací protokol</h2>' +
+          '<p class="pod">E-book pre kupujúcich bytu v novostavbe. Čo si vypýtať od developera a čo rozhodnúť skôr, než je to drahé alebo nemožné.</p>' +
+          T.mockup + T.bolesti + T.obsah + T.cenaEbook + T.btnEbook(!dalsi) + T.platba + '</div></li>';
+    }
+    function krokDiag(c, dalsi) {
+      return '<li class="krok' + (dalsi ? " dalsi" : "") + '"><span class="cislo">' + c + '</span>' +
+        '<span class="krok-stitok">' + (dalsi ? "Ďalší krok, s Miriam" : "Keď budeš chcieť istotu, s Miriam") + '</span>' +
+        '<div class="k3"><h2>Interiérová diagnostika</h2><p class="pod">' + T.diagPod + '</p>' +
+          '<p class="malo">' + T.diagUvod + '</p>' + T.pp + T.postup +
+          '<div style="margin-top:16px">' + T.ceny + '</div>' + T.btnDiag(!dalsi) + T.bez + '</div></li>';
+    }
+    function navrh3() {
+      var kroky = !ebook ? krokDiag(2, true) : (studena ? krokEbook(2, true) + krokDiag(3, false) : krokDiag(2, true) + krokEbook(3, false));
+      return '<main><section class="vrch"><div class="obal">' +
+          '<h1>' + (meno ? meno + ", " : "") + T.odislo + '</h1><p>' + T.spam + '</p></div></section>' +
+        '<section style="padding-top:0"><div class="obal"><ol class="cesta">' +
+          '<li class="krok hotovy"><span class="cislo">&#10003;</span><span class="krok-stitok">Hotové: Tvoje poradie krokov</span>' +
+            '<div class="k3"><span class="stitok">Ako prvé</span><p class="hlavna">' + esc(v.hlavna) + '</p><p class="malo">' + T.viac + '</p>' +
+            '<a class="odkaz-p" href="' + poradieUrl + '">Pozrieť Tvoje poradie krokov →</a></div></li>' +
+          kroky + '</ol></div></section>' +
+        '<section class="recenzie-s"><div class="obal"><h2>Čo hovoria klienti</h2><div class="kopa" id="kopa"></div></div></section></main>';
+    }
+
+    document.getElementById("stranka").innerHTML = n === "2" ? navrh2() : n === "3" ? navrh3() : navrh1();
+    try { PROFIL.recenzie("#kopa", 3); } catch (e) { /* bez recenzií */ }
+    document.querySelectorAll("[data-zaujem]").forEach(function (b) {
+      b.addEventListener("click", function () { b.textContent = "V návrhu sa nič neodosiela"; });
+    });
+  })();
+  </script>
+</body>
+</html>
