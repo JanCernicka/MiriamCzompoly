@@ -65,6 +65,29 @@
     .odpoved.vidno{display:block}
     .odpoved b{display:block;margin-bottom:2px}
     .nahlad-pozn{font-size:12.5px;color:var(--sivy);margin:8px 0 0}
+    /* E-book „Kým podpíšeš preberací protokol“ (Jano 1. 12. 2026): studeným hneď pod okienkom, vlažným pod diagnostikou.
+       Len pri novostavbe (verzia A): na obálke je „Pre kupujúcich bytu v novostavbe“. */
+    .kniha{padding:30px 0 40px}
+    .kniha .stitok{display:block;text-align:center;font-size:12px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--akcent-tmavy);margin-bottom:6px}
+    .kniha h2{text-align:center;font-size:34px;margin:0 0 6px;text-wrap:balance}
+    .kniha .podnadpis{text-align:center;font-size:16.5px;font-weight:600;color:var(--tma);margin:0 auto 6px;max-width:26em;text-wrap:balance}
+    .kniha .uvod-k{text-align:center;font-size:15.5px;color:var(--text);margin:0 auto 4px;max-width:30em}
+    .kniha .mockup{display:block;width:calc(100% + 24px);max-width:none;margin:4px -12px 6px;height:auto}
+    .kniha h3{font-family:var(--sans);font-size:16.5px;font-weight:700;margin:0 0 10px;color:var(--tma)}
+    .bolesti{list-style:none;padding:0;margin:0 0 22px;display:grid;gap:10px}
+    .bolesti li{display:grid;grid-template-columns:26px 1fr;gap:10px;font-size:15.5px;line-height:1.45;color:var(--text)}
+    .bolesti li::before{content:"!";width:24px;height:24px;border-radius:50%;background:var(--karta);border:1.5px solid var(--zlata);color:var(--akcent-tmavy);font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center;margin-top:1px}
+    .bolesti b{color:var(--tma)}
+    .fazy{list-style:none;padding:16px 18px;margin:0 0 22px;border-radius:16px;background:var(--karta);display:grid;gap:8px}
+    .fazy li{display:grid;grid-template-columns:34px 1fr;gap:8px;font-size:15px;color:var(--text)}
+    .fazy span{font-family:var(--display);font-size:20px;font-weight:600;color:var(--akcent-tmavy);line-height:1.1}
+    .fazy .hlava{display:block;font-size:13.5px;color:var(--sivy);margin-bottom:2px}
+    .kniha .cena{display:flex;justify-content:center;align-items:baseline;gap:10px;margin:0 0 4px}
+    .kniha .cena .suma{font-family:var(--display);font-size:46px;font-weight:600;color:var(--tma);line-height:1}
+    .kniha .cena .k{font-size:14.5px;color:var(--sivy)}
+    .kniha .btn{margin-top:12px}
+    .kniha .platba{text-align:center;font-size:13.5px;color:var(--sivy);margin:10px 0 0}
+    main .kniha + .riesenie, main .riesenie + .kniha{border-top:1px solid var(--linka)}
   </style>
 </head>
 <body>
@@ -72,6 +95,7 @@
   <main>
     <section class="hotovo"><div class="obal" id="hore"></div></section>
     <section class="riesenie" id="riesenie"><div class="obal" id="dole"></div></section>
+    <section class="kniha" id="kniha" hidden><div class="obal" id="knihaObal"></div></section>
   </main>
 
   <footer class="paticka">
@@ -128,6 +152,36 @@
         .catch(function () { b.disabled = false; $(".bez").textContent = "Nepodarilo sa, skús to prosím ešte raz. Alebo mi napíš na dizajn@miriamczompoly.sk."; });
     });
     try { PROFIL.recenzie("#kopa", 3); } catch (e) { /* stránka beží aj bez recenzií */ }
+
+    /* E-book pre novostavbu (Jano 1. 12. 2026). Studení: hneď pod okienkom, pred diagnostikou.
+       Vlažní: pod diagnostikou, diagnostika je pre nich prvá. Bolesti sú z obsahu e-booku. FAPI má cenu 19 €. */
+    if (u.o.situacia === "a") {
+      var studena = P.teplota(u.o) === "studena", kniha = $("#kniha");
+      $("#knihaObal").innerHTML =
+        '<span class="stitok">E-book pre novostavbu</span>' +
+        '<h2>Kým podpíšeš preberací protokol</h2>' +
+        '<p class="podnadpis">Čo si vypýtať od developera a čo rozhodnúť skôr, než je to drahé alebo nemožné.</p>' +
+        (studena ? "" : '<p class="uvod-k">Ak na diagnostiku ešte nie je čas, začni týmto checklistom.</p>') +
+        '<img class="mockup" src="/assets/img/ebook-preberaci-protokol.jpg" width="1400" height="1046" loading="lazy" alt="E-book Kým podpíšeš preberací protokol, checklist pre novostavbu">' +
+        '<h3>Pri novostavbe sa najdrahšie chyby nerobia pri preberaní. Robia sa skôr:</h3>' +
+        '<ul class="bolesti">' +
+          '<li><span><b>Uzávierka klientských zmien prejde skôr, než o nej vieš.</b> Po nej sa veci buď nedajú, alebo za sumu, ktorá s pôvodnou cenou zmeny nemá nič spoločné.</span></li>' +
+          '<li><span><b>Z pôdorysu nevyčítaš, kde začína okno.</b> Rátaš so 110 cm, pri preberaní je to 90 a komoda aj sedačka sa bijú s oknom.</span></li>' +
+          '<li><span><b>Do betónového stropu sa dodatočne sekať nedá.</b> Svetlo nad stolom, ktoré nie je v podklade pre elektrikára, tam už nebude nikdy.</span></li>' +
+          '<li><span><b>Pri preberaní sa podpisuje rýchlo.</b> Čo nie je v protokole, sa potom rieši oveľa ťažšie.</span></li>' +
+        '</ul>' +
+        '<ul class="fazy"><li class="hlava">Bod po bode, v poradí, v akom to treba riešiť:</li>' +
+          '<li><span>01</span>Dokumentácia, ktorú chceš od developera hneď</li>' +
+          '<li><span>02</span>Rozhodnutia, ktoré musia padnúť pred uzávierkou</li>' +
+          '<li><span>03</span>Čo si nechať nenamontovať zo štandardu</li>' +
+          '<li><span>04</span>Čo pri preberaní merať, kontrolovať a odniesť si</li>' +
+        '</ul>' +
+        '<div class="cena"><span class="suma">19 €</span><span class="k">e-book v PDF</span></div>' +
+        '<a class="btn' + (studena ? "" : " btn--obrys") + '" href="https://form.fapi.cz/?path=729f3fc7-48f0-4672-9a34-e0478e139e9c" target="_blank" rel="noopener"><span>Chcem e-book za 19 €</span></a>' +
+        '<p class="platba">Platba bankovým prevodom.</p>';
+      if (studena) $("#riesenie").before(kniha); else $("#riesenie").after(kniha);
+      kniha.hidden = false;
+    }
   })();
   </script>
 </body>
