@@ -90,6 +90,9 @@ Prehľad na schválenie: https://claude.ai/artifact/1PorcykXwE6paCU5GRwddd
 - Telefón do formulára na `/pred-zmenou` **nepridávať** (Jano 1. 12., po zvážení: „nedavaj tam to cislo“). Telefón dávajú len horúci pri rezervácii hovoru.
 - Tlačidlá „Chcem / Získať Tvoje poradie krokov“: medzera pred `<strong>` mizla, lebo `.btn` je flex. Text je v jednom `<span>` (1. 12.).
 
+- **E-book na stránke po otázkach (Jano 1. 12.)**: „Kým podpíšeš preberací protokol“ (Drive `10. Kym podpises preberaci protokol.pdf`, 11 strán, „Pre kupujúcich bytu v novostavbe“). Studení: okienko, e-book, potom diagnostika. Vlažní: okienko, diagnostika, potom e-book. Len verzia A (novostavba). Mockup z Higgsfieldu `assets/img/ebook-preberaci-protokol.jpg`. FAPI `https://form.fapi.cz/?path=729f3fc7-48f0-4672-9a34-e0478e139e9c` ukazuje 19,00 €, len bankový prevod, štát predvolene Spojené štáty.
+- 🔴 Jano chcel „zľava z 30 € na 19 €“. Na stránke je len 19 €: e-book sa od 16. 11. predáva za 19 € (E3a, FAPI), a pri oznámení zľavy musí byť ako pôvodná cena najnižšia cena za posledných 30 dní. Čaká na Janovo rozhodnutie.
+
 **Otvorené**
 - Jano zapne kampaň sám jedným klikom. V tej chvíli vypnúť Plán (on alebo my na jeho slovo).
 - Označenie AI na reklamách (AI hlas, AI premeny, AI zábery): rozhoduje Jano, zatiaľ vypnuté.
