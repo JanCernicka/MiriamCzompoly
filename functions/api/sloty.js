@@ -26,10 +26,22 @@ function testove() {
   return out;
 }
 
-export async function onRequestGet({ request, env }) {
+/* 🔴 1. 12. 2026: GHL odmieta súbežné dopyty na free-slots. Odpoveď sa preto drží 45 s v cache na okraji,
+   súbežní návštevníci dostanú jednu odpoveď a GHL jeden dopyt. Bezpečné, lebo každá rezervácia
+   (/api/termin, /api/rozhovor, /api/zmena-hovor) overuje voľný čas priamo v GHL a obsadený vráti ako slot_taken. */
+const CACHE_S = 45;
+
+export async function onRequestGet({ request, env, waitUntil }) {
   // ?typ=online: kalendár online diagnostiky, ?typ=rozhovor: 10-minútový hovor k plánu z lievika /profil
   // (od 12. 10. 2026), inak diagnostika u zákazníčky doma
-  const typ = new URL(request.url).searchParams.get("typ");
+  const adresa = new URL(request.url);
+  const typ = adresa.searchParams.get("typ");
+  const kluc = new Request(`${adresa.origin}/api/sloty?typ=${encodeURIComponent(typ || "")}`, { method: "GET" });
+  const cache = typeof caches !== "undefined" ? caches.default : null;
+  if (cache && nastavene(env)) {
+    const ulozene = await cache.match(kluc).catch(() => null);
+    if (ulozene) return ulozene;
+  }
   const online = typ === "online", rozhovor = typ === "rozhovor";
   const kalendar = rozhovor ? KALENDAR_PLAN_ID : online ? KALENDAR_ONLINE_ID : KALENDAR_ID;
   // diagnostika len celé hodiny (8 za deň), hovor k plánu aj polhodiny (celý deň, 9:00 až 16:30)
@@ -45,7 +57,14 @@ export async function onRequestGet({ request, env }) {
     const days = Object.keys(sloty).sort()
       .map((date) => ({ date, slots: sloty[date].filter((s) => minuty.includes(s.slice(14, 16))).slice(0, naDen) }))
       .filter((d) => d.slots.length).slice(0, 5);
-    return json({ ok: true, days });
+    const odpoved = json({ ok: true, days });
+    if (cache) {
+      const doCache = new Response(odpoved.clone().body, odpoved);
+      doCache.headers.set("Cache-Control", `public, max-age=${CACHE_S}`);
+      const zapis = cache.put(kluc, doCache).catch(() => {});
+      if (waitUntil) waitUntil(zapis); else await zapis;
+    }
+    return odpoved;
   } catch (e) {
     console.error("sloty zlyhali", String(e));
     return json({ ok: false, error: "ghl_error" }, 502);
