@@ -95,6 +95,12 @@ Prehľad na schválenie: https://claude.ai/artifact/1PorcykXwE6paCU5GRwddd
 
 - **Vzhľad stránky po otázkach (Jano 1. 12.)**: 3 návrhy na `navrhy/dakujem.html`, Jano vybral návrh 1 (ako stránka pre horúcich) s úpravami: hore len hnedý pruh „Odoslané“ bez zeleného boxu, nad e-bookom „Svojpomocne“ s odznakom „Odporúčam začať tu“ (pri diagnostike „S Miriam“, odznak má tá, čo je prvá), bez zoznamu „39 strán“, len bolesti. Hlavná ponuka je v béžovom páse.
 
+- **Finálny test 1. 12. (Jano: „pozri všetky stránky… e-maily… SMS… rezervuj pri horúcom“)**
+  - 240/240 kombinácií odpovedí cez skutočný formulár (API zachytené): 72 horúcich na hovor, 72 vlažných a 96 studených na ďakovnú stránku, správny obsah, e-book len pri A, odznak na prvej ponuke. „Jedna miestnosť“ na /profil.
+  - 240/240 /pred-zmenou-poradie z e-mailu, cez formulár „Zajtra“ (vlažná), „O tri dni“ (studená), odkaz na hovor (horúca). 19/19 odkazov, 8/8 fotiek premien.
+  - 🔴 Nájdené a opravené: GHL odmieta súbežné dopyty na free-slots (16 naraz: 16 chýb) a stránka s hovorom potom písala „obsadené“. `volneSloty` opakuje pri 429/5xx, `/api/sloty` drží odpoveď 45 s v cache (rezervácie overujú čas priamo v GHL), stránka s hovorom pri chybe opakuje a nepíše „obsadené“. Po oprave 16/16 súbežných a 72/72 horúcich OK.
+  - Naostro 5 kontaktov (A studený + záujem, B vlažný + záujem, C studený, D horúci, A horúci + rezervácia): značky, polia, poznámka s reklamou, karty, E1 ×5, Z1 ×2 (do 4 s), potvrdenie hovoru, všetko v doručenej pošte. Odkaz E1 na správne poradie, Z1 na /diagnostika. Rezervácia: termín v kalendári krátkych hovorov aj v Miriaminom Google kalendári, karta „Krátky hovor rezervovaný“, pz-hovor, SMS Janovi aj Miriam „sent“. H1 horúcemu presne po 2 h (test 11:57 → 13:57 UTC). Všetko zmazané, termín tiež.
+
 **Otvorené**
 - Jano zapne kampaň sám jedným klikom. V tej chvíli vypnúť Plán (on alebo my na jeho slovo).
 - Označenie AI na reklamách (AI hlas, AI premeny, AI zábery): rozhoduje Jano, zatiaľ vypnuté.
