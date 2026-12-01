@@ -1161,8 +1161,13 @@ const NO_SHOW = "No-show";
    ktorý si horúca rezervuje, by Miriam v Kalendári nevidela. Ide vždy posledný (vlastná farba k4) a do
    otváracích hodín ani kroku mriežky sa nepočíta (má 10-minútové sloty, mriežka by bola 3× vyššia). */
 const KALENDAR_HOVOR_PLAN = "Mrfqa49pMQPuVyba2nqm";
+/* Kalendár „Úvodný hovor Pred zmenou (10 min)“ z lievika /pred-zmenou (1. 12. 2026). Úvodné hovory boli dovtedy
+   v kalendári Plánu, teraz majú vlastný (inak by ich chytal workflow Plánu). Rovnako ako Plán ide na koniec,
+   vlastná farba k5, do otváracích hodín ani kroku mriežky sa nepočíta. */
+const KALENDAR_HOVOR_ZMENA = "oGBvoEAyn7d8J3VejuoG";
+const KRATKE_HOVORY = [KALENDAR_HOVOR_PLAN, KALENDAR_HOVOR_ZMENA];
 function kalendare(env) {
-  const vsetky = [env.KALENDAR_ID, ...String(env.KALENDARE_NAVIAC || "").split(","), KALENDAR_HOVOR_PLAN]
+  const vsetky = [env.KALENDAR_ID, ...String(env.KALENDARE_NAVIAC || "").split(","), ...KRATKE_HOVORY]
     .map((x) => String(x || "").trim()).filter((x) => /^[A-Za-z0-9]{10,40}$/.test(x));
   return [...new Set(vsetky)];
 }
@@ -1231,7 +1236,7 @@ async function kalendar(env, telo) {
   /* Otváracie hodiny: zjednotenie všetkých kalendárov. GHL počíta 0 = nedeľa.
      🔴 `openHours` MUSÍ byť pole, GHL ho vie vrátiť ako `{}`. */
   const hodiny = {};
-  const preMriezku = kaly.filter((x) => x.id !== KALENDAR_HOVOR_PLAN);
+  const preMriezku = kaly.filter((x) => !KRATKE_HOVORY.includes(x.id));
   for (const x of (preMriezku.length ? preMriezku : kaly)) {
     for (const o of (Array.isArray(x.cal.openHours) ? x.cal.openHours : [])) {
       for (const den of (o.daysOfTheWeek || [])) {

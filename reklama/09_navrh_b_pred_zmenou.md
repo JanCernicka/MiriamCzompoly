@@ -57,7 +57,7 @@ Stránky sú na www (`/pred-zmenou`, `-dakujem`, `-hovor`, `-poradie`) bez náh�
 |---|---|
 | `functions/api/zmena.js` | kontakt s poľami `pz_odkaz`, `pz_krok1`, `pz_hlavna`, `pz_odpovede`, značky `pz-lead`, `pz-<teplota>`, `pz-<teplota>-<verzia>`, poznámka s odpoveďami a reklamou, karta v lead magnete, hneď E1 |
 | `functions/api/zmena-zaujem.js` | „Chcem vedieť viac“: `pz-zaujem` + `pz-zaujem-<teplota>-<verzia>` (alebo `pz-zaujem-iba`) |
-| `functions/api/zmena-hovor.js` | úvodný hovor v kalendári krátkych hovorov, `pz-hovor`, karta Krátky hovor, potvrdenie SMS a e-mailom, SMS Miriam |
+| `functions/api/zmena-hovor.js` | úvodný hovor: voľný čas z kalendára Plánu, termín od 1. 12. do vlastného kalendára „Úvodný hovor Pred zmenou (10 min)“, `pz-hovor`, karta Krátky hovor, potvrdenie SMS a e-mailom, SMS Miriam (nie pri `team+…@shapelesai.com`) |
 | `functions/_lib/pz.js` | id polí, značky, text E1 (Miriamin, doslova) |
 
 Pixel Lead: na nasledujúcej stránke cez `body[data-fb-event]` (príznak `pz-lead` v sessionStorage), len raz a len po súhlase s cookies.
@@ -100,6 +100,14 @@ Prehľad na schválenie: https://claude.ai/artifact/1PorcykXwE6paCU5GRwddd
   - 240/240 /pred-zmenou-poradie z e-mailu, cez formulár „Zajtra“ (vlažná), „O tri dni“ (studená), odkaz na hovor (horúca). 19/19 odkazov, 8/8 fotiek premien.
   - 🔴 Nájdené a opravené: GHL odmieta súbežné dopyty na free-slots (16 naraz: 16 chýb) a stránka s hovorom potom písala „obsadené“. `volneSloty` opakuje pri 429/5xx, `/api/sloty` drží odpoveď 45 s v cache (rezervácie overujú čas priamo v GHL), stránka s hovorom pri chybe opakuje a nepíše „obsadené“. Po oprave 16/16 súbežných a 72/72 horúcich OK.
   - Naostro 5 kontaktov (A studený + záujem, B vlažný + záujem, C studený, D horúci, A horúci + rezervácia): značky, polia, poznámka s reklamou, karty, E1 ×5, Z1 ×2 (do 4 s), potvrdenie hovoru, všetko v doručenej pošte. Odkaz E1 na správne poradie, Z1 na /diagnostika. Rezervácia: termín v kalendári krátkych hovorov aj v Miriaminom Google kalendári, karta „Krátky hovor rezervovaný“, pz-hovor, SMS Janovi aj Miriam „sent“. H1 horúcemu presne po 2 h (test 11:57 → 13:57 UTC). Všetko zmazané, termín tiež.
+
+- **Oprava pre horúcich 1. 12. večer (Jano: „horúci sú najdôležitejší… aby všetko bolo tip-top“)**
+  - 🔴 Problém: úvodné hovory išli do kalendára Plánu `Mrfqa49pMQPuVyba2nqm`, kde beží workflow Plánu `9e385053`. Horúci z PZ by dostal hodinu pred hovorom SMS „k tvojmu planu“, po hovore e-mail „Tvoj plán“ a značku `plan-vlazny`, a s ňou sekvenciu Plánu. GHL spúšťa ten workflow pri každej zmene termínu, aj pri presune, takže vyradenie podľa značky by presun nechytil.
+  - Oprava: vlastný kalendár **„Úvodný hovor Pred zmenou (10 min)“ `oGBvoEAyn7d8J3VejuoG`** (nastavenia ako Plán, Miriam, Google synchronizácia funguje). Voľné časy a kontrola pred rezerváciou ostávajú z kalendára Plánu, lebo nový kalendár ignoruje otváracie hodiny (ponúka 8:00 až 17:30). Termín v jednom kalendári blokuje čas v druhom, overené oboma smermi aj na ostrom teste.
+  - Workflowy (publikované, `allowMultiple: true`): `644822b5` „Pred zmenou: úvodný hovor, pripomienka hodinu pred (Claude)“, SMS „Miriam Czompoly: pripominam, ze ti dnes volam na kratky uvodny hovor. Ak sa nieco zmenilo, odpis sem.“ (101 znakov, GSM-7). `4cbe10df` „Pred zmenou: zrušený úvodný hovor, vyhoď z pripomienky (Claude)“. Plán workflowy nezmenené.
+  - Konzola: nový kalendár je v Kalendári aj na kartách, farba k5 (`konzola/dist/_worker.js`, `KRATKE_HOVORY`).
+  - Overené naostro (Janov testovací kontakt, termíny priradené Janovi, aby Miriam nedostávala upozornenia): pripomienka presne hodinu pred, po presune termínu raz a v nový čas (18:03 na 17:56: SMS 16:56:01, o 17:03 nič), opakovaná rezervácia dostane pripomienku znova. Ostrý test cez stránku (8. 12. 13:00): termín v novom kalendári aj v Google, značky, karta, poznámka, E1, potvrdenie e-mailom aj SMS, Miriam bez SMS. Všetko zmazané.
+  - 🔴 Pri teste neplatí `toNotify: false` (vypne aj workflowy) a SMS z workflowu má v API prázdny typ správy, hľadá sa podľa `source: workflow`. Zapísané v GHLtool `lievik/04_NAPOJENIE.md`.
 
 **Otvorené**
 - Jano zapne kampaň sám jedným klikom. V tej chvíli vypnúť Plán (on alebo my na jeho slovo).

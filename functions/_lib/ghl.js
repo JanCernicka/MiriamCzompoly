@@ -13,6 +13,13 @@ export const KALENDAR_ONLINE_ID = "wjoOfJUC7lOPYKU3pUlu";
 // Miriam po telefóne odovzdá plán. Vlastný kalendár, aby nebežali workflowy iných kalendárov.
 // Bez GHL notifikácií a bez Google pozvánky (bola po anglicky), potvrdenie posiela /api/rozhovor.
 export const KALENDAR_PLAN_ID = "Mrfqa49pMQPuVyba2nqm";
+// kalendár „Úvodný hovor Pred zmenou (10 min)“ (1. 12. 2026) pre lievik /pred-zmenou. Vlastný, lebo na kalendári
+// Plánu beží workflow Plánu (SMS „k tvojmu planu“, e-mail „Tvoj plán“, značka plan-vlazny a s ňou sekvencia Plánu)
+// a GHL ho spúšťa pri KAŽDEJ zmene termínu, aj pri presune. Bez značky sa to rozlíšiť nedá, s vlastným kalendárom áno.
+// Pripomienka a zrušenie: workflowy „Pred zmenou: úvodný hovor, …“ na tomto kalendári.
+// 🔴 Voľné časy sa z neho NEČÍTAJÚ: GHL tu ignoruje openHours (ponúka 8:00 až 17:30, zmerané 1. 12.), preto sa
+// berú z KALENDAR_PLAN_ID (9 až 17, 2 h vopred). Termín v jednom kalendári blokuje čas v druhom, overené oboma smermi.
+export const KALENDAR_ZMENA_ID = "oGBvoEAyn7d8J3VejuoG";
 // ceny od 5. 10. 2026 (Miriam, zhodné s FAPI aj s návodom „Ako začať s interiérom“)
 export const CENA_OSOBNE = 290, CENA_ONLINE = 250;
 // Miriam, bez assignedUserId vráti GHL 422
