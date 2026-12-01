@@ -46,10 +46,17 @@ export const hlavicky = (env, version = "2021-07-28") => ({
 export const nastavene = (env) => !!(env.GHL_API_KEY && env.GHL_LOCATION_ID);
 
 // voľné termíny: { "2026-09-28": ["2026-09-28T09:00:00+02:00", ...], ... }
+/* 🔴 1. 12. 2026: GHL odmieta súbežné dopyty na free-slots. Pri 16 naraz zlyhalo všetkých 16, pri 4 súbežných
+   návštevníkoch 18 zo 72 a stránka s hovorom potom písala „obsadené“. Pri 429 a 5xx preto ešte dva pokusy. */
 export async function volneSloty(env, odMs, doMs, kalendar = KALENDAR_ID) {
   const url = `${GHL}/calendars/${kalendar}/free-slots?startDate=${odMs}&endDate=${doMs}&timezone=${encodeURIComponent(LOCATION_TZ)}`;
-  const r = await fetch(url, { headers: hlavicky(env, "2021-04-15") });
-  const d = await r.json().catch(() => ({}));
+  let r, d;
+  for (let pokus = 0; pokus < 3; pokus++) {
+    if (pokus) await new Promise((ok) => setTimeout(ok, pokus * 500 + Math.random() * 400));
+    r = await fetch(url, { headers: hlavicky(env, "2021-04-15") });
+    d = await r.json().catch(() => ({}));
+    if (r.ok || (r.status !== 429 && r.status < 500)) break;
+  }
   if (!r.ok) throw new Error(`free-slots ${r.status}`);
   const out = {};
   for (const [k, v] of Object.entries(d)) if (v && Array.isArray(v.slots)) out[k] = v.slots;

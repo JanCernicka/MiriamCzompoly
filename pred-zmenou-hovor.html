@@ -133,7 +133,16 @@
       return { d: +m[3], m: +m[2], wd: wd, cas: m[4].replace(/^0/, "") + ":" + m[5] }; }
     var dni = [], vybrany = null, stav = $("#kalStav"), form = $("#formular");
 
-    fetch("/api/sloty?typ=rozhovor").then(function (r) { return r.json(); }).then(function (x) {
+    /* 1. 12. 2026: pri chybe GHL (súbežné dopyty) skúsiť znova. „Obsadené“ len keď GHL naozaj vráti prázdny kalendár,
+       chyba načítania nesmie vyzerať ako plný kalendár. */
+    function nacitajSloty(pokus) {
+      return fetch("/api/sloty?typ=rozhovor").then(function (r) { return r.json().catch(function () { return {}; }); }).then(function (x) {
+        if (x && x.ok) return x;
+        if (pokus < 3) return new Promise(function (ok) { setTimeout(ok, 800 * pokus + Math.random() * 600); }).then(function () { return nacitajSloty(pokus + 1); });
+        throw new Error("sloty");
+      });
+    }
+    nacitajSloty(1).then(function (x) {
       dni = ((x && x.days) || []).filter(function (d) { return d.slots && d.slots.length; }).slice(0, 5)
         .map(function (d) { return { slots: d.slots.slice(0, 9) }; });
       if (!dni.length) { stav.textContent = "Na najbližšie dni je obsadené. Zavolaj mi prosím priamo."; return; }
@@ -143,7 +152,7 @@
         return '<button type="button" role="tab" class="denP" data-i="' + i + '"><span class="d1">' + DNI[c.wd] + '</span><span class="d2">' + c.d + ". " + c.m + '.</span><span class="d3">' + n + (n === 1 ? " čas" : n < 5 ? " časy" : " časov") + "</span></button>"; }).join("");
       document.querySelectorAll(".denP").forEach(function (b) { b.addEventListener("click", function () { den(+b.dataset.i); }); });
       den(0);
-    }).catch(function () { stav.textContent = "Časy sa nepodarilo načítať. Zavolaj mi prosím priamo."; });
+    }).catch(function () { stav.textContent = "Časy sa nepodarilo načítať. Obnov prosím stránku alebo mi zavolaj priamo."; });
 
     function den(i) {
       vybrany = null; form.hidden = true;
