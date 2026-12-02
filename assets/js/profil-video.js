@@ -66,6 +66,13 @@
       v.muted = false;
       /* meranie (konzola, Lievik, Plán), len VSL 1 na /profil: pustila si video so zvukom
          a dopozerala aspoň do polovice (3. 11. 2026) */
+      /* to isté pre lievik Pred zmenou, len video nad otázkami na /pred-zmenou (A/B test 2. 12. 2026) */
+      if (window.PZ_KROK && /^\/pred-zmenou\/?$/.test(location.pathname)) {
+        window.PZ_KROK("pz-video-zvuk", null, true);
+        v.addEventListener("timeupdate", function () {
+          if (v.duration && v.currentTime >= v.duration / 2) window.PZ_KROK("pz-video-polovica", null, true);
+        });
+      }
       if (window.PLAN_KROK && !/rezervacia/.test(location.pathname)) {
         window.PLAN_KROK("plan-video-zvuk", null, true);
         v.addEventListener("timeupdate", function () {

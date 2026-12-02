@@ -40,7 +40,20 @@ const KROKY_PLAN = [
 /* 🔴 Plán sa smie ťahať od tohto okamihu, aj keď je to viac ako 90 dní dozadu (reset štatistiky).
  *    Ten istý čas je vo VERZIE v konzole. */
 const PLAN_OD = Date.UTC(2026, 10, 3, 9, 9);
-const VSETKY = new Set([...KROKY, ...KROKY_PLAN]);
+/* Lievik „Pred veľkou zmenou“ (/pred-zmenou), A/B test usporiadania stránky od 2. 12. 2026. Zapisuje ich
+ * hlavný web cez /api/krok aj s variantou (functions/pred-zmenou.js, assets/js/pz-meranie.js), ten istý
+ * zoznam je vo functions/_lib/lievik.js a popisy v konzole (PZ_POPIS). Poradie = poradie riadkov v konzole. */
+const KROKY_PZ = [
+  "pz-pristal",            // načítal /pred-zmenou (hlási sa v <head>, s variantou)
+  "pz-video-zvuk",         // pustil si video nad otázkami so zvukom
+  "pz-video-polovica",     // video aspoň do polovice
+  "pz-formular-videl",     // prvá otázka sa mu ukázala na obrazovke
+  "pz-formular-zacal",     // klikol prvú odpoveď
+  "pz-odoslal",            // odoslal otázky, v `meta` teplota (horuca / vlazna / studena)
+  "pz-hovor-pristal",      // horúci: prišiel na /pred-zmenou-hovor
+  "pz-hovor-rezervovany",  // horúci: rezervoval úvodný hovor
+];
+const VSETKY = new Set([...KROKY, ...KROKY_PLAN, ...KROKY_PZ]);
 const zoznam = (a) => a.map((k) => `'${k}'`).join(",");   // len konštanty z kódu, nič od používateľa
 
 const cors = {
@@ -127,9 +140,53 @@ async function prehladPlan(url, env) {
                 podlaZariadenia: podlaZariadenia.results });
 }
 
+/* Pohľad Pred zmenou: kroky podľa varianty A/B testu. Bez `od` od začiatku merania (2. 12. 2026). */
+const PZ_OD = Date.UTC(2026, 11, 2, 0, 0);
+async function prehladPz(url, env) {
+  const odParam = parseInt(url.searchParams.get("od") || "", 10);
+  const strop = Math.min(PZ_OD, Date.now() - 90 * 86400000);
+  const od = Number.isFinite(odParam) ? Math.min(Date.now(), Math.max(strop, odParam)) : PZ_OD;
+  const PZL = zoznam(KROKY_PZ);
+  const V = "COALESCE(varianta,'a')";
+  const kroky = await env.DB.prepare(
+    `SELECT ${V} AS v, krok, COUNT(DISTINCT sid) AS ludi FROM udalosti
+      WHERE krok IN (${PZL}) AND cas >= ? GROUP BY 1, 2`).bind(od).all();
+  const skupiny = await env.DB.prepare(
+    `SELECT ${V} AS v, COALESCE(meta,'') AS skupina, COUNT(DISTINCT sid) AS ludi FROM udalosti
+      WHERE krok='pz-odoslal' AND cas >= ? GROUP BY 1, 2`).bind(od).all();
+  const podlaZariadenia = await env.DB.prepare(
+    `SELECT ${V} AS v, zariadenie,
+            COUNT(DISTINCT CASE WHEN krok='pz-pristal'        THEN sid END) AS ludi,
+            COUNT(DISTINCT CASE WHEN krok='pz-formular-videl' THEN sid END) AS videli,
+            COUNT(DISTINCT CASE WHEN krok='pz-odoslal'        THEN sid END) AS odoslali
+       FROM udalosti WHERE krok IN (${PZL}) AND cas >= ? GROUP BY 1, 2`).bind(od).all();
+  const podlaKreativy = await env.DB.prepare(
+    `SELECT COALESCE(NULLIF(kreativa,''),'(bez utm)') AS kreativa,
+            COUNT(DISTINCT CASE WHEN krok='pz-pristal'           THEN sid END) AS ludi,
+            COUNT(DISTINCT CASE WHEN krok='pz-odoslal'           THEN sid END) AS odoslali,
+            COUNT(DISTINCT CASE WHEN krok='pz-hovor-rezervovany' THEN sid END) AS hovor
+       FROM udalosti WHERE krok IN (${PZL}) AND cas >= ?
+      GROUP BY 1 HAVING ludi + odoslali + hovor > 0 ORDER BY ludi DESC LIMIT 60`).bind(od).all();
+  const m = { a: {}, b: {} };
+  for (const r of kroky.results) (m[r.v] || (m[r.v] = {}))[r.krok] = r.ludi;
+  const lievik = KROKY_PZ.map((k) => {
+    const riadok = { krok: k };
+    for (const v of ["a", "b"]) {
+      const pristali = m[v]["pz-pristal"] || 0, n = m[v][k] || 0;
+      riadok[v] = n;
+      riadok[v + "Pct"] = pristali ? Math.round((n / pristali) * 1000) / 10 : null;
+    }
+    return riadok;
+  });
+  return json({ ok: true, cast: "pz", od: new Date(od).toISOString(), lievik,
+                skupiny: skupiny.results, podlaZariadenia: podlaZariadenia.results,
+                podlaKreativy: podlaKreativy.results });
+}
+
 async function prehlad(url, env) {
   if (!env.DB) return json({ ok: false, error: "bez DB" }, 500);
   if (url.searchParams.get("cast") === "plan") return prehladPlan(url, env);
+  if (url.searchParams.get("cast") === "pz") return prehladPz(url, env);
   const dni = Math.min(90, Math.max(1, parseInt(url.searchParams.get("dni") || "7", 10) || 7));
   const strop = Date.now() - 90 * 86400000;
   const odParam = parseInt(url.searchParams.get("od") || "", 10);

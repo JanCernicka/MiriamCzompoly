@@ -114,6 +114,7 @@
   <script src="/assets/js/profil-video.js"></script>
   <script src="/assets/js/profil-data.js"></script>
   <script src="/assets/js/pred-zmenou-data.js"></script>
+  <script src="/assets/js/pz-meranie.js"></script>
   <script src="/assets/js/consent.js" defer></script>
   <script>
   (function () {
@@ -178,6 +179,7 @@
         .then(function (r) { return r.json().catch(function () { return {}; }).then(function (x) { return { status: r.status, x: x }; }); })
         .then(function (v) {
           if (v.x && v.x.ok) {
+            if (window.PZ_KROK && !v.x.test) window.PZ_KROK("pz-hovor-rezervovany", null, true);   // A/B test (pz-meranie.js)
             form.hidden = true;
             $("#potvrdene").innerHTML = "<b>&#10003; Úvodný hovor je rezervovaný</b>Zavolám ti " + DLHE[c.wd] + " " + c.d + ". " + c.m + ". o " + c.cas + ". Potvrdenie ti príde SMS aj e-mailom.";
             $("#potvrdene").classList.add("vidno");

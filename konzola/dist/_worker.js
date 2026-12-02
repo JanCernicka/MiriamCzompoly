@@ -1085,6 +1085,10 @@ const VERZIE = [
      Všetkých 3702 riadkov spred resetu (diagnostika od 26. 9., 3 rezervácie) je v D1 v tabuľke
      udalosti_archiv, stĺpec archivovane = 1793696940000. Preto všetky tri pohľady začínajú až
      resetom; dátumy 26. 9. nižšie ostali v komentároch kvôli histórii. */
+  /* Lievik „Pred veľkou zmenou“ (/pred-zmenou), A/B test usporiadania stránky (2. 12. 2026).
+     🔴 `od` = okamih, keď delenie 50/50 začalo doručovať (DELENIE_ZAPNUTE vo functions/pred-zmenou.js).
+     Pred ním dostal každý A, takže skoršie čísla by A nafúkli. Zberač vráti kroky po variantoch (cast=pz). */
+  { id: "pred-zmenou", nazov: "Pred veľkou zmenou, A/B test (od 2. 12.)", od: Date.UTC(2026, 11, 2, 0, 0), cast: "pz" },
   /* Lievik „Plán od Miriam“ (/profil). Ten istý čas je ako PLAN_OD v zberači (meranie/zberac).
      `cast` = zberač vráti kroky plánu. */
   { id: "plan", nazov: "Plán od Miriam (od 3. 11. 10:09)", od: Date.UTC(2026, 10, 3, 9, 9), cast: "plan" },

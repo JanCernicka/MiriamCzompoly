@@ -4,7 +4,8 @@
  *  1. teplota a verzia podľa Miriaminho PDF (assets/js/pred-zmenou-data.js)
  *  2. upsert kontaktu BEZ značiek (upsert by existujúce značky prepísal), s poľami pz_*
  *  3. e-mail a pole s odkazom prečítať späť (200 OK nie je dôkaz)
- *  4. značky pz-lead, pz-<teplota>, pz-<teplota>-<verzia> samostatným volaním (posledná spúšťa sekvenciu)
+ *  4. značky pz-lead, pz-<teplota>, pz-<teplota>-<verzia> samostatným volaním (posledná spúšťa sekvenciu),
+ *     pred nimi pz-ab-a / pz-ab-b, keď človek patrí do A/B testu stránky (cookie mc_pz, functions/pred-zmenou.js)
  *  5. poznámka s odpoveďami, odkazom a reklamou
  *  6. karta v pipeline vo fáze lead magnet
  *  7. e-mail E1 s poradím krokov hneď všetkým, cez GHL Conversations
@@ -13,6 +14,7 @@
  */
 import { GHL, json, hlavicky, nastavene, prilezitost, FAZA_LEAD_MAGNET } from "../_lib/ghl.js";
 import { PZ, POLIA, polia, znacky, emailE1, poznamka, odkial, NAZOV_TEPLOTY } from "../_lib/pz.js";
+import { citajCookie } from "../_lib/lievik.js";
 
 const ZDROJ = "Pred veľkou zmenou (/pred-zmenou)";
 const ZDROJ_KARTY = "Pred veľkou zmenou";
@@ -28,6 +30,9 @@ export async function onRequestPost({ request, env }) {
   const o = b.odpovede && typeof b.odpovede === "object" ? { ...b.odpovede, kde: cisty(b.odpovede.kde, 80) } : null;
   if (!o || !PZ.platne(o)) return json({ ok: false, error: "bad_answers" }, 400);
   const teplota = PZ.teplota(o);
+  /* A/B test usporiadania stránky (2. 12. 2026). Bez cookie človek do testu nepatrí a značku nedostane.
+     🔴 Značka pz-ab-* nič nespúšťa, je len na triedenie. Ide PRED značky sekvencie, tie musia ostať posledné. */
+  const ab = ["a", "b"].includes(citajCookie(request, "mc_pz")) ? citajCookie(request, "mc_pz") : null;
 
   if (env.TEST_REZIM === "1") {
     console.log("TEST_REZIM: poradie neodoslané", teplota, JSON.stringify(o));
@@ -51,11 +56,11 @@ export async function onRequestPost({ request, env }) {
     const odkaz = ((c.customFields || []).find((f) => f.id === POLIA.odkaz) || {}).value;
     if (!odkaz) console.error("zmena: polia pz_* sa neuložili");
 
-    const tg = await fetch(`${GHL}/contacts/${id}/tags`, { method: "POST", headers: H, body: JSON.stringify({ tags: znacky(o) }) });
+    const tg = await fetch(`${GHL}/contacts/${id}/tags`, { method: "POST", headers: H, body: JSON.stringify({ tags: ab ? [`pz-ab-${ab}`, ...znacky(o)] : znacky(o) }) });
     if (!tg.ok) console.error("zmena značka", tg.status);
 
     const nt = await fetch(`${GHL}/contacts/${id}/notes`, { method: "POST", headers: H,
-      body: JSON.stringify({ body: poznamka(o, base, meno, `Otázky Pred veľkou zmenou, skupina: ${NAZOV_TEPLOTY[teplota]}, verzia: ${PZ.VERZIE[o.situacia].nazov}. ${odkial(b.utm)}`) }) });
+      body: JSON.stringify({ body: poznamka(o, base, meno, `Otázky Pred veľkou zmenou, skupina: ${NAZOV_TEPLOTY[teplota]}, verzia: ${PZ.VERZIE[o.situacia].nazov}.${ab ? ` Stránka: varianta ${ab.toUpperCase()} A/B testu.` : ""} ${odkial(b.utm)}`) }) });
     if (!nt.ok) console.error("zmena poznámka", nt.status);
 
     await prilezitost(env, id, { faza: FAZA_LEAD_MAGNET, nazov: `${meno} · ${email}`, zdroj: ZDROJ_KARTY });

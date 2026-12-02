@@ -895,7 +895,8 @@ a.kRiadok:active{background:var(--papier)}
     <!-- 🔴 PREDVOLENÁ JE VERZIA STRÁNKY, nie počet dní. Každý riadok vo VERZIE
          vo workeri potrebuje tu voľbu v:<id>, mená prepíše skript zo servera. -->
     <select id="lievikDni">
-      <option value="v:plan" selected>Plán od Miriam (od 3. 11. 10:09)</option>
+      <option value="v:pred-zmenou" selected>Pred veľkou zmenou, A/B test</option>
+      <option value="v:plan">Plán od Miriam (od 3. 11. 10:09)</option>
       <option value="v:diagnostika">diagnostika s meraním</option>
       <option value="v:diagnostika-ab">diagnostika, A/B test (od 3. 11. 10:09)</option>
       <option value="1">dnes</option>
@@ -2227,6 +2228,7 @@ async function nacitajLievik() {
     return;
   }
   if (d.cast === "plan") { c.innerHTML = kresliPlan(d); premenujVerzie(d); return; }
+  if (d.cast === "pz") { c.innerHTML = kresliPz(d); premenujVerzie(d); return; }
   /* 🔴 OBDOBIE SA VŽDY NAPÍŠE, a berie sa z odpovede servera, nie z toho,
      čo je v prepínači. Keby sa raz rozišiel názov voľby a skutočný dátum,
      musí to byť vidieť tu, nie až o mesiac na zlom rozhodnutí. */
@@ -2372,6 +2374,71 @@ function kresliPlan(d) {
     html += "</tbody></table>";
   }
   if (!(d.lievik || []).some((k) => k.ludi)) {
+    html += `<p class="podnadpis">Zatiaľ tu nikto nie je. Čísla pribudnú, keď beží reklama.</p>`;
+  }
+  return html;
+}
+/* ── lievik Pred veľkou zmenou (/pred-zmenou), A/B test 2. 12. 2026 ─────────
+   Kroky posiela web (functions/pred-zmenou.js a assets/js/pz-meranie.js), zberač ich vracia pri cast=pz
+   po variantoch. A = stránka ako bola, B = na mobile otázky hneď pod nadpisom, video a recenzie pod nimi. */
+const PZ_POPIS = {
+  "pz-pristal": "prišla na stránku",
+  "pz-video-zvuk": "pustila si video so zvukom",
+  "pz-video-polovica": "pozrela video aspoň do polovice",
+  "pz-formular-videl": "uvidela otázky",
+  "pz-formular-zacal": "začala vypĺňať",
+  "pz-odoslal": "odoslala otázky",
+  "pz-hovor-pristal": "prišla na rezerváciu hovoru",
+  "pz-hovor-rezervovany": "rezervovala si hovor",
+};
+const PZ_ODDIEL = { "pz-pristal": "Stránka a otázky", "pz-hovor-pristal": "Horúce: úvodný hovor" };
+const PZ_SKUPINY = { horuca: "horúce", vlazna: "vlažné", studena: "studené" };
+
+function kresliPz(d) {
+  const f = new Date(d.od).toLocaleString("sk-SK", { day: "numeric", month: "numeric",
+    hour: "2-digit", minute: "2-digit" });
+  const pct = (x) => x === null || x === undefined ? "" : x + " %";
+  let html = `<p class="podnadpis">A je stránka, ako bola: nadpis, video, recenzie, potom otázky.
+    B má na mobile otázky hneď pod nadpisom, video a recenzie pod nimi (počítač vyzerá rovnako ako A).
+    Každý človek vidí stále tú istú variantu. Počíta sa od ${f} po teraz, percentá sú z ľudí, ktorí prišli na stránku.</p>`;
+  html += `<table class="lievikT"><thead><tr><th></th><th>A ľudí</th><th>A</th><th>B ľudí</th><th>B</th></tr></thead><tbody>`;
+  for (const k of d.lievik || []) {
+    const popis = PZ_POPIS[k.krok];
+    if (!popis) continue;
+    if (PZ_ODDIEL[k.krok]) html += `<tr><th colspan="5">${PZ_ODDIEL[k.krok]}</th></tr>`;
+    html += `<tr><td>${popis}</td><td class="lievikC">${k.a}</td><td class="lievikC">${pct(k.aPct)}</td>
+      <td class="lievikC">${k.b}</td><td class="lievikC">${pct(k.bPct)}</td></tr>`;
+  }
+  html += "</tbody></table>";
+  const odosl = (v) => ((d.lievik || []).find((k) => k.krok === "pz-odoslal") || {})[v] || 0;
+  html += `<p class="podnadpis">Víťaz sa vyhlasuje až pri dostatku leadov, pri pár ľuďoch je rozdiel náhoda.
+    Zatiaľ odoslalo otázky A ${odosl("a")}, B ${odosl("b")}.</p>`;
+  const sk = (d.skupiny || []).filter((s) => s.ludi);
+  if (sk.length) {
+    const t = (v) => sk.filter((s) => s.v === v).map((s) =>
+      `${bezpecne(PZ_SKUPINY[s.skupina] || s.skupina || "bez skupiny")} ${s.ludi}`).join(", ") || "nikto";
+    html += `<p class="podnadpis">Odoslané otázky podľa skupiny: A ${t("a")}; B ${t("b")}.</p>`;
+  }
+  if ((d.podlaZariadenia || []).length) {
+    html += `<h3>Podľa zariadenia</h3><table class='lievikT'><thead><tr><th></th><th>variant</th><th>ľudí</th>
+      <th>uvideli otázky</th><th>odoslali</th></tr></thead><tbody>`;
+    for (const z of d.podlaZariadenia) {
+      const p = (n) => z.ludi ? ` (${Math.round((n / z.ludi) * 100)} %)` : "";
+      html += `<tr><td>${bezpecne(z.zariadenie)}</td><td class="lievikC">${bezpecne(String(z.v).toUpperCase())}</td>
+        <td class="lievikC">${z.ludi}</td><td>${z.videli}${p(z.videli)}</td><td>${z.odoslali}${p(z.odoslali)}</td></tr>`;
+    }
+    html += "</tbody></table>";
+  }
+  if ((d.podlaKreativy || []).length) {
+    html += `<h3>Podľa reklamy</h3><table class='lievikT'><thead><tr>
+      <th>reklama (utm_content)</th><th>ľudí</th><th>otázky</th><th>hovor</th></tr></thead><tbody>`;
+    for (const k of d.podlaKreativy) {
+      html += `<tr><td>${bezpecne(k.kreativa)}</td><td class="lievikC">${k.ludi}</td>
+        <td class="lievikC">${k.odoslali}</td><td class="lievikC">${k.hovor}</td></tr>`;
+    }
+    html += "</tbody></table>";
+  }
+  if (!(d.lievik || []).some((k) => k.a || k.b)) {
     html += `<p class="podnadpis">Zatiaľ tu nikto nie je. Čísla pribudnú, keď beží reklama.</p>`;
   }
   return html;

@@ -51,6 +51,20 @@
       /* Tvoje poradie krokov má v nadpisoch vyčnievať (Jano 16. 11.): zvyšok nadpisu tenší, názov hrubý. */
     h1:has(strong),h2:has(strong){font-weight:500}
     h1 strong,h2 strong{font-weight:700}
+    /* A/B test 2. 12. 2026 (functions/pred-zmenou.js). Varianta B: blok s videom a recenziami je v HTML
+       za otázkami. Na mobile ostáva tak (otázky hneď pod nadpisom), na počítači ho poradie vráti nad otázky,
+       takže počítač vyzerá ako A. */
+    html[data-ab="b"] main{display:flex;flex-direction:column}
+    html[data-ab="b"] main > section{order:4}
+    html[data-ab="b"] main > .hero:not(.hero-media){order:1;padding-bottom:6px}
+    html[data-ab="b"] main > #formular{order:2}
+    html[data-ab="b"] main > .hero-media{order:3;padding-top:30px}
+    html[data-ab="b"] .hero-media .video{margin-top:0}
+    @media(min-width:760px){
+      html[data-ab="b"] main > .hero:not(.hero-media){padding-bottom:0}
+      html[data-ab="b"] main > .hero-media{order:2;padding-top:0;border-top:0}
+      html[data-ab="b"] main > #formular{order:3;border-top:1px solid var(--linka)}
+    }
   </style>
 </head>
 <body>
@@ -69,14 +83,14 @@
         <div class="situacie" aria-label="Pre koho to je"><span>Novostavba</span><span>Prerábanie</span><span>Sťahovanie</span><span>Byt na prenájom</span></div>
         <h1>Čo rozhodnúť ako prvé, <em>kým to nie je drahé</em></h1>
         <p class="sub">Kupuješ byt, prerábaš alebo sa sťahuješ? Odpovedz na 5 krátkych otázok a dostaneš <strong>Tvoje poradie krokov</strong>: čo vyriešiť ako prvé, v akom poradí ísť ďalej a tri najdrahšie chyby v tvojej situácii. <strong>Zadarmo.</strong></p>
-        <!-- VSL nad otázkami (1:05), Drive: PZ-VSL_nad_otazkami.mp4, na webe zmenšené na 8 MB (1. 12. 2026).
+        <!-- pz-ab-media --><!-- VSL nad otázkami (1:05), Drive: PZ-VSL_nad_otazkami.mp4, na webe zmenšené na 8 MB (1. 12. 2026).
              Súbor ide cez functions/_middleware.js kvôli Range (iPhone). -->
         <figure class="video" data-video data-src="/assets/video/pz-vsl.mp4" data-poster="/assets/video/pz-vsl-poster.jpg">
           <div class="video-miesto"><span class="video-play" aria-hidden="true"></span><span>Video od Miriam pribudne</span></div>
         </figure>
 
         <a class="btn" href="#formular"><span>Chcem <strong>Tvoje poradie krokov</strong></span></a>
-        <div class="kopa" id="kopa"></div>
+        <div class="kopa" id="kopa"></div><!-- /pz-ab-media -->
       </div>
     </section>
 
@@ -100,7 +114,7 @@
           <p class="drobne">E-mail použijem na <strong>Tvoje poradie krokov</strong> a občas na tip k bývaniu. Odhlásiť sa môžeš jedným klikom. Viac o <a href="/gdpr" target="_blank" rel="noopener">ochrane údajov</a>.</p>
         </form>
       </div>
-    </section>
+    </section><!-- /pz-ab-formular -->
 
 
     <section>
@@ -139,6 +153,7 @@
   <script src="/assets/js/profil-video.js"></script>
   <script src="/assets/js/profil-data.js"></script>
   <script src="/assets/js/pred-zmenou-data.js"></script>
+  <script src="/assets/js/pz-meranie.js"></script>
   <script src="/assets/js/consent.js" defer></script>
   <script>
   (function () {
@@ -195,7 +210,10 @@
           try { sessionStorage.setItem("pz", JSON.stringify({ o: o, meno: meno, email: email })); } catch (e) {}
           /* Lead sa pošle na nasledujúcej stránke (body data-fb-event), aby ho presmerovanie neodrezalo */
           try { if (!v.x.test) sessionStorage.setItem("pz-lead", "1"); } catch (e) {}
-          location.href = (v.x.teplota || teplota(o)) === "horuca" ? "/pred-zmenou-hovor" : "/pred-zmenou-dakujem";
+          var tep = v.x.teplota || teplota(o);
+          /* meranie A/B testu (pz-meranie.js); testovacie adresy sa nerátajú */
+          if (window.PZ_KROK && !v.x.test) window.PZ_KROK("pz-odoslal", tep, true);
+          location.href = tep === "horuca" ? "/pred-zmenou-hovor" : "/pred-zmenou-dakujem";
         })
         .catch(function (err) {
           btn.disabled = false;

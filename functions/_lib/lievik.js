@@ -30,10 +30,14 @@ export const KROKY = ["pristal", "scroll-50", "scroll-90", "klik-cta",
   "kalendar-videl", "termin-rezervovany", "odisiel",
   /* lievik „Plán od Miriam“ (assets/js/plan-meranie.js, 3. 11. 2026); to isté v zberači a v konzole */
   "plan-pristal", "plan-video-zvuk", "plan-video-polovica", "plan-formular-videl", "plan-formular-zacal",
-  "plan-odoslal", "plan-rezervacia-pristal", "plan-hovor-rezervovany"];
+  "plan-odoslal", "plan-rezervacia-pristal", "plan-hovor-rezervovany",
+  /* lievik „Pred veľkou zmenou“ (assets/js/pz-meranie.js a functions/pred-zmenou.js, 2. 12. 2026);
+     to isté v zberači (KROKY_PZ) a v konzole (PZ_POPIS) */
+  "pz-pristal", "pz-video-zvuk", "pz-video-polovica", "pz-formular-videl", "pz-formular-zacal",
+  "pz-odoslal", "pz-hovor-pristal", "pz-hovor-rezervovany"];
 
 /* 🔴 Roboti dostanú vždy A a NEDOSTANÚ cookie (crawler Mety pri schvaľovaní reklamy). */
-const ROBOT = /facebookexternalhit|meta-externalagent|facebookcatalog|bingbot|googlebot|google-inspectiontool|yandex|applebot|slurp|duckduckbot|twitterbot|linkedinbot|whatsapp|telegrambot|discordbot|preview|headlesschrome|lighthouse|pingdom|uptimerobot|curl|wget|python-requests/i;
+export const ROBOT = /facebookexternalhit|meta-externalagent|facebookcatalog|bingbot|googlebot|google-inspectiontool|yandex|applebot|slurp|duckduckbot|twitterbot|linkedinbot|whatsapp|telegrambot|discordbot|preview|headlesschrome|lighthouse|pingdom|uptimerobot|curl|wget|python-requests/i;
 
 export const json = (o, s = 200) => new Response(JSON.stringify(o),
   { status: s, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });
