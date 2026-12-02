@@ -4,8 +4,8 @@
  * Jano: „urob A/B test, jeden náš, jeden ich“). Podľa GHLtool lievik/03_AB_TEST.md.
  *
  *   varianta A  stránka, ako bola: nadpis, video, tlačidlo, recenzie, potom otázky
- *   varianta B  na mobile: nadpis, hneď otázky, potom video, tlačidlo a recenzie.
- *               Na počítači vyzerá ako A (poradie vráti CSS v pred-zmenou.html, html[data-ab=b]).
+ *   varianta B  nadpis, hneď otázky, potom video, tlačidlo a recenzie. Na mobile aj na počítači
+ *               (Jano 2. 12.: „uprav to aj na PC, nech je A/B test 100 %“).
  *
  * 🔴 Jedna adresa, žiadne presmerovanie. Obe varianty sú TEN ISTÝ súbor pred-zmenou.html,
  *    B sa z neho poskladá tu presunutím bloku s videom a recenziami za otázky. Text, formulár,

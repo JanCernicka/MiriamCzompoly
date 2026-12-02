@@ -2380,7 +2380,7 @@ function kresliPlan(d) {
 }
 /* ── lievik Pred veľkou zmenou (/pred-zmenou), A/B test 2. 12. 2026 ─────────
    Kroky posiela web (functions/pred-zmenou.js a assets/js/pz-meranie.js), zberač ich vracia pri cast=pz
-   po variantoch. A = stránka ako bola, B = na mobile otázky hneď pod nadpisom, video a recenzie pod nimi. */
+   po variantoch. A = stránka ako bola, B = otázky hneď pod nadpisom, video a recenzie pod nimi. */
 const PZ_POPIS = {
   "pz-pristal": "prišla na stránku",
   "pz-video-zvuk": "pustila si video so zvukom",
@@ -2399,7 +2399,7 @@ function kresliPz(d) {
     hour: "2-digit", minute: "2-digit" });
   const pct = (x) => x === null || x === undefined ? "" : x + " %";
   let html = `<p class="podnadpis">A je stránka, ako bola: nadpis, video, recenzie, potom otázky.
-    B má na mobile otázky hneď pod nadpisom, video a recenzie pod nimi (počítač vyzerá rovnako ako A).
+    B má otázky hneď pod nadpisom, video a recenzie pod nimi (na mobile aj na počítači).
     Každý človek vidí stále tú istú variantu. Počíta sa od ${f} po teraz, percentá sú z ľudí, ktorí prišli na stránku.</p>`;
   html += `<table class="lievikT"><thead><tr><th></th><th>A ľudí</th><th>A</th><th>B ľudí</th><th>B</th></tr></thead><tbody>`;
   for (const k of d.lievik || []) {
