@@ -21,7 +21,7 @@ import { citajCookie, ROBOT } from "./_lib/lievik.js";
 
 /* 🔴 Delenie 50/50 zapnuté? false = každý dostane A, B len cez ?ab=b (kontrola pred spustením).
    Kto to prepne, zapíše čas nasadenia do VERZIE v konzole (konzola/dist/_worker.js). */
-const DELENIE_ZAPNUTE = false;
+const DELENIE_ZAPNUTE = true;   // zapnuté 2. 12. 2026 (Jano: „ab test zapni“)
 const COOKIE = "mc_pz";
 const DNI = 30;
 

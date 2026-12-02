@@ -1088,7 +1088,8 @@ const VERZIE = [
   /* Lievik „Pred veľkou zmenou“ (/pred-zmenou), A/B test usporiadania stránky (2. 12. 2026).
      🔴 `od` = okamih, keď delenie 50/50 začalo doručovať (DELENIE_ZAPNUTE vo functions/pred-zmenou.js).
      Pred ním dostal každý A, takže skoršie čísla by A nafúkli. Zberač vráti kroky po variantoch (cast=pz). */
-  { id: "pred-zmenou", nazov: "Pred veľkou zmenou, A/B test (od 2. 12.)", od: Date.UTC(2026, 11, 2, 0, 0), cast: "pz" },
+  /* delenie 50/50 zapnuté 2. 12. 2026, nasadené okolo 15:21 UTC (2. 12. 16:21 miestneho) */
+  { id: "pred-zmenou", nazov: "Pred veľkou zmenou, A/B test (od 2. 12. 16:21)", od: Date.UTC(2026, 11, 2, 15, 21), cast: "pz" },
   /* Lievik „Plán od Miriam“ (/profil). Ten istý čas je ako PLAN_OD v zberači (meranie/zberac).
      `cast` = zberač vráti kroky plánu. */
   { id: "plan", nazov: "Plán od Miriam (od 3. 11. 10:09)", od: Date.UTC(2026, 10, 3, 9, 9), cast: "plan" },

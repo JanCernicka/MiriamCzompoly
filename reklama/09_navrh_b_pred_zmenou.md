@@ -119,6 +119,14 @@ Prehľad na schválenie: https://claude.ai/artifact/1PorcykXwE6paCU5GRwddd
   - 2. 12. ráno: všetkých 28 ACTIVE (schválené), každá s novou kreatívou podľa tabuľky, žiadna zamietnutá.
   - Prvé čísla od spustenia do 2. 12. 9:20: 6,62 €, 782 zobrazení, 681 ľudí, 11 klikov na odkaz, 0 leadov v Mete aj v GHL. Pixel `2324280084711918` (ten istý na webe aj v zostave) dostal 11 PageView, Lead zatiaľ žiadny. Pixel beží až po súhlase s cookies, takže Meta uvidí menej leadov než GHL.
 
+- **A/B test stránky zapnutý 2. 12. 2026 o 16:18** (Miriam 2. 12.: „otázky dajte na mobile hneď hore“; Jano: „urob A/B test, jeden náš, jeden ich“, „uprav to aj na PC“, „ab test zapni“).
+  - A = stránka ako bola (nadpis, video, recenzie, otázky). B = otázky hneď pod nadpisom, video a recenzie pod nimi, na mobile aj na počítači. Prvá otázka: A 1 568 px od vrchu na iPhone, B 531 px.
+  - Delenie 50/50 na hrane, jedna adresa, cookie `mc_pz` na 30 dní, robot Mety dostane A (`functions/pred-zmenou.js`, `DELENIE_ZAPNUTE`). Kontrola: 30 návštev 13 A, 17 B.
+  - Stránka dovtedy nemerala nič. Nové kroky `pz-*` (príchod v `<head>`, video so zvukom, uvidela otázky, začala, odoslala, hovor) idú do D1 aj s variantou (`assets/js/pz-meranie.js`), konzola: Lievik, „Pred veľkou zmenou, A/B test (od 2. 12. 16:21)“.
+  - Lead dostane značku `pz-ab-a` alebo `pz-ab-b` a variantu v poznámke. Žiadny z 39 zapnutých workflowov sa na ňu nespúšťa.
+  - Overené naostro jednou návštevou (B, tri kroky v D1), potom zmazaná.
+  - Pri 15 € denne bude výsledok jasný až o niekoľko týždňov. Víťaza vyhlásiť až pri dostatku leadov (GHLtool `lievik/03_AB_TEST.md`).
+
 **Otvorené**
 - E-maily chodia z `dizajn@lc.shapelesai.com`, nie z Miriaminej domény.
 - `plan.miriamczompoly.sk` ukazuje v DNS na webhouse, HTTPS nefunguje. Plán vedie na www/profil, reklamy to nerozbíja.
