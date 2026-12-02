@@ -116,8 +116,9 @@ Prehľad na schválenie: https://claude.ai/artifact/1PorcykXwE6paCU5GRwddd
   - Postup: pilot PZ-P1, potom 3 dávky po 9 (výmena kreatívy ako koncept, potom zverejnenie konceptov naraz).
   - Kontrola naživo o 19:51: 28 z 28 reklám má novú kreatívu, 19 ACTIVE (schválené), 9 IN_PROCESS (posledná dávka v kontrole), žiadna zamietnutá.
   - Mapovanie stará/nová kreatíva pre každú reklamu: `reklama/09_ai_oznacenie_kreativy.tsv`.
+  - 2. 12. ráno: všetkých 28 ACTIVE (schválené), každá s novou kreatívou podľa tabuľky, žiadna zamietnutá.
+  - Prvé čísla od spustenia do 2. 12. 9:20: 6,62 €, 782 zobrazení, 681 ľudí, 11 klikov na odkaz, 0 leadov v Mete aj v GHL. Pixel `2324280084711918` (ten istý na webe aj v zostave) dostal 11 PageView, Lead zatiaľ žiadny. Pixel beží až po súhlase s cookies, takže Meta uvidí menej leadov než GHL.
 
 **Otvorené**
-- Posledných 9 reklám po doplnení označenia AI ešte v kontrole Mety (stav 1. 12. 19:51), skontrolovať, či žiadna nebola zamietnutá.
 - E-maily chodia z `dizajn@lc.shapelesai.com`, nie z Miriaminej domény.
 - `plan.miriamczompoly.sk` ukazuje v DNS na webhouse, HTTPS nefunguje. Plán vedie na www/profil, reklamy to nerozbíja.
