@@ -1186,8 +1186,8 @@ function bunka(den, minuta, krok, znacka) {
   if (t) {
     const prvy = minutyZ(t.od) >= minuta && minutyZ(t.od) < minuta + krok;
     return `<div class="bunka termin k${Number(t.kal) || 0}${t.potvrdeny ? "" : " nepotvrdeny"}${t.neprisiel ? " neprisiel" : ""}${h}${prvy ? " zaciatokBloku" : ""}"
-      data-termin="${bezpecne(t.id)}" data-kontakt="${bezpecne(t.contactId || "")}" title="${bezpecne(t.od + " " + t.meno + " · " + t.co + (t.neprisiel ? " (neprišiel)" : t.potvrdeny ? "" : " (nepotvrdený)"))}"
-      >${prvy ? `<i>${bezpecne(t.od + " " + t.meno)}</i>` : ""}</div>`;
+      data-termin="${bezpecne(t.id)}" data-kontakt="${bezpecne(t.contactId || "")}" title="${bezpecne(t.od + " " + t.meno + " · " + t.co + (t.neprisiel ? " (neprišiel)" : t.potvrdeny ? "" : " (nepotvrdený)") + (t.smsPotvrdenie === "potvrdil" ? " · potvrdil v SMS" : t.smsPotvrdenie === "poslana" ? " · SMS odišla, zatiaľ nepotvrdil" : ""))}"
+      >${prvy ? `<i>${t.smsPotvrdenie === "potvrdil" ? "&#10003; " : ""}${bezpecne(t.od + " " + t.meno)}</i>` : ""}</div>`;
   }
   const z = (den.zavrete || []).find(vnutri);
   if (z && z.zKonzoly === false) {
@@ -1313,6 +1313,9 @@ function otvorTermin(t) {
   if (t.rozpocet) udaje.push(["Rozpočet", t.rozpocet]);
   if (t.karta && t.karta.stage) udaje.push(["Karta", t.karta.stage]);
   if (!t.potvrdeny) udaje.push(["Stav", "nepotvrdený"]);
+  /* SMS deň pred krátkym hovorom (2. 12. 2026): klikol na odkaz, alebo ešte nie */
+  if (t.smsPotvrdenie === "potvrdil") udaje.push(["Potvrdenie", "✓ hovor potvrdil v SMS"]);
+  else if (t.smsPotvrdenie === "poslana") udaje.push(["Potvrdenie", "SMS deň vopred odišla, zatiaľ nepotvrdil"]);
   $("#terminUdaje").innerHTML = udaje.map(([a, b]) => `<dt>${bezpecne(a)}</dt><dd>${bezpecne(b)}</dd>`).join("");
   $("#terminUdaje").hidden = !udaje.length;
   const stav = $("#terminStav");

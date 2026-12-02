@@ -127,6 +127,14 @@ Prehľad na schválenie: https://claude.ai/artifact/1PorcykXwE6paCU5GRwddd
   - Overené naostro jednou návštevou (B, tri kroky v D1), potom zmazaná.
   - Pri 15 € denne bude výsledok jasný až o niekoľko týždňov. Víťaza vyhlásiť až pri dostatku leadov (GHLtool `lievik/03_AB_TEST.md`).
 
+- **SMS deň pred úvodným hovorom s potvrdením** (Miriam 2. 12.: „18 ľudí neprišlo, pošlite im deň vopred správu, nech potvrdia“; Jano: „sms pred hovorom urob“, text „okej použi to“). Pre oba kalendáre krátkych hovorov (Pred zmenou aj Plán).
+  - GHL workflowy „Pred zmenou: potvrdenie hovoru deň vopred (Claude)“ `430af925-019f-4a0b-8a3a-fcd10c9924cc` a „Plán: potvrdenie hovoru deň vopred (Claude)“ `0489faae-8dd0-4f73-8641-859b934d2412`: čakanie 1440 min pred hovorom (`skip`), potom webhook na `/api/ghl/potvrdenie-hovoru`. **Zatiaľ KONCEPT, zapnúť po Janovom OK.**
+  - Web overí, že termín platí a je o 18 až 30 h, a pošle `Miriam Czompoly: zajtra o 16:30 ti volam na uvodny hovor. Plati? Potvrd jednym klikom: miriamczompoly.sk/ok/<id termínu>` (128 znakov, GSM-7; pri Pláne „k tvojmu planu“). Na jeden termín a začiatok jedna SMS, po presune príde v nový čas.
+  - Klik na `/ok/<id>` potvrdí (skriptom POST, nie samotným otvorením, kvôli náhľadom odkazov), zapíše D1 `hovor_potvrdenie` a poznámku ku kontaktu. Termín v GHL sa nemení (spustil by pripomienky znova). Konzola: v kalendári ✓ pri mene a v detaile „hovor potvrdil v SMS“ alebo „SMS deň vopred odišla, zatiaľ nepotvrdil“.
+  - Overené naostro 2. 12. 16:27 na testovacom kontakte s Dominikovým číslom (Jano: testy na rddominik18@gmail.com a +421915554304): SMS odišla, druhá na ten istý termín nie, stránka „✓ Ďakujem, hovor platí“, poznámka, D1. Termín zmazaný, tím vrátený.
+- Odpovede na SMS (aj zrušenia hovorov) chodia len ako e-mail zo smsbrana na team@, do GHL ani do konzoly nie. Jano 2. 12.: „nerieš, e-maily jej chodia“.
+- **Testy odteraz** (Jano 2. 12.): e-mail rddominik18@gmail.com, číslo +421915554304 (v GHL je to kontakt „TEST Jano osobne“, `cNjzjJTuSPSvbfABHx7O`).
+
 **Otvorené**
 - E-maily chodia z `dizajn@lc.shapelesai.com`, nie z Miriaminej domény.
 - `plan.miriamczompoly.sk` ukazuje v DNS na webhouse, HTTPS nefunguje. Plán vedie na www/profil, reklamy to nerozbíja.

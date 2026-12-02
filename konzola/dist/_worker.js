@@ -1302,6 +1302,7 @@ async function kalendar(env, telo) {
         const zaciatokMs = msZo(t.e.startTime);
         const karta = smie ? (kartaKontaktu[t.e.contactId] || null) : null;
         return { id: t.e.id, od: vZone(t.e.startTime).cas, do: vZone(t.e.endTime).cas, meno,
+                 kratky: KRATKE_HOVORY.includes(t.kal.id), smsPotvrdenie: "",
                  co: t.kal.cal.name || "Termín", kal: t.kal.poradie, potvrdeny: t.e.appointmentStatus === "confirmed",
                  contactId: smie ? t.e.contactId : "",
                  zaciatok: Number.isFinite(zaciatokMs) ? new Date(zaciatokMs).toISOString() : "",
@@ -1317,6 +1318,21 @@ async function kalendar(env, telo) {
         .map((e) => ({ id: e.id, od: vZone(e.startTime).cas, do: vZone(e.endTime).cas,
                        nazov: e.title || "", zKonzoly: (e.title || "") === NAZOV_BLOKU })),
     });
+  }
+
+  /* Potvrdenie krátkeho hovoru zo SMS deň vopred (2. 12. 2026). Stav drží web v D1, termín v GHL sa nemení.
+     „potvrdil“ = klikol na odkaz, „poslana“ = SMS odišla, zatiaľ neklikol. Po presune termínu (iný začiatok) nič. */
+  const kratke = dni.flatMap((d) => d.terminy).filter((t) => t.kratky);
+  if (kratke.length && env.STAT_HESLO) {
+    try {
+      const r = await fetch(`${AB_WORKER}/api/potvrdenia?heslo=${encodeURIComponent(env.STAT_HESLO)}&ids=${kratke.map((t) => t.id).join(",")}`);
+      const p = ((await r.json().catch(() => ({}))).terminy) || {};
+      for (const t of kratke) {
+        const x = p[t.id];
+        if (!x || (t.zaciatok && x.zaciatok !== Date.parse(t.zaciatok))) continue;
+        t.smsPotvrdenie = x.potvrdene ? "potvrdil" : x.sms ? "poslana" : "";
+      }
+    } catch (e) { console.error("potvrdenia hovorov:", String(e)); }
   }
 
   const vsetky = dni.flatMap((d) => d.otvorene);

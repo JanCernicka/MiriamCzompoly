@@ -15,3 +15,16 @@ CREATE TABLE IF NOT EXISTS udalosti (
 CREATE INDEX IF NOT EXISTS idx_cas  ON udalosti (cas);
 CREATE INDEX IF NOT EXISTS idx_sid  ON udalosti (sid);
 CREATE INDEX IF NOT EXISTS idx_krok ON udalosti (krok, cas);
+
+-- Potvrdenie úvodného hovoru deň vopred (2. 12. 2026, Miriam: „pri úvodnom hovore mám veľa ľudí, ktorí
+-- neprídu, mohli by ste im deň vopred poslať správu, nech mi potvrdia“). Jeden riadok na termín.
+-- Zapisuje functions/api/ghl/potvrdenie-hovoru.js (SMS odišla) a functions/ok/[id].js (klik v SMS),
+-- číta konzola cez /api/potvrdenia. Pri presune termínu sa riadok prepíše (nový začiatok, nové potvrdenie).
+CREATE TABLE IF NOT EXISTS hovor_potvrdenie (
+  termin     TEXT PRIMARY KEY,    -- id termínu v GHL
+  kontakt    TEXT NOT NULL,       -- id kontaktu v GHL
+  kalendar   TEXT NOT NULL,
+  zaciatok   INTEGER NOT NULL,    -- začiatok termínu, ms
+  sms        INTEGER,             -- kedy odišla SMS, ms
+  potvrdene  INTEGER              -- kedy klikol na odkaz, ms; NULL = zatiaľ nie
+);
