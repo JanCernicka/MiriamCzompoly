@@ -34,7 +34,9 @@ export const KROKY = ["pristal", "scroll-50", "scroll-90", "klik-cta",
   /* lievik „Pred veľkou zmenou“ (assets/js/pz-meranie.js a functions/pred-zmenou.js, 2. 12. 2026);
      to isté v zberači (KROKY_PZ) a v konzole (PZ_POPIS) */
   "pz-pristal", "pz-video-zvuk", "pz-video-polovica", "pz-formular-videl", "pz-formular-zacal",
-  "pz-odoslal", "pz-hovor-pristal", "pz-hovor-rezervovany"];
+  "pz-odoslal", "pz-hovor-pristal", "pz-hovor-rezervovany",
+  /* ďakovná stránka vlažných a studených (3. 12. 2026, Jano: „koľko z nich kliklo na to tlačidlo, že chcú ten e-book“) */
+  "pz-dakujem-pristal", "pz-poradie-klik", "pz-ebook-ponuka", "pz-ebook-klik", "pz-zaujem-klik"];
 
 /* 🔴 Roboti dostanú vždy A a NEDOSTANÚ cookie (crawler Mety pri schvaľovaní reklamy). */
 export const ROBOT = /facebookexternalhit|meta-externalagent|facebookcatalog|bingbot|googlebot|google-inspectiontool|yandex|applebot|slurp|duckduckbot|twitterbot|linkedinbot|whatsapp|telegrambot|discordbot|preview|headlesschrome|lighthouse|pingdom|uptimerobot|curl|wget|python-requests/i;

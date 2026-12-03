@@ -45,6 +45,25 @@
   try {
     var p = location.pathname.replace(/\.html$/, "").replace(/\/+$/, "");
     if (p === "/pred-zmenou-hovor") window.PZ_KROK("pz-hovor-pristal", null, true);
+    /* Ďakovná stránka vlažných a studených (3. 12. 2026, Jano: „koľko z nich kliklo na to tlačidlo, že chcú ten e-book“).
+       Teplota do `meta` z odpovedí v sessionStorage („pz“), keď tam sú. E-book stránka ukáže len pri novostavbe. */
+    if (p === "/pred-zmenou-dakujem") {
+      var tep = function () {
+        try { var u = JSON.parse(sessionStorage.getItem("pz") || "null"); return u && window.PZ ? window.PZ.teplota(u.o) : null; }
+        catch (e) { return null; }
+      };
+      document.addEventListener("DOMContentLoaded", function () {
+        window.PZ_KROK("pz-dakujem-pristal", tep(), true);
+        if (document.querySelector('a[href*="form.fapi.cz"]')) window.PZ_KROK("pz-ebook-ponuka", tep(), true);
+      });
+      document.addEventListener("click", function (e) {
+        var a = e.target.closest && e.target.closest('a[href*="form.fapi.cz"], #zaujem, a[href*="/pred-zmenou-poradie"]');
+        if (!a) return;
+        var k = a.id === "zaujem" ? "pz-zaujem-klik" : /fapi/.test(a.getAttribute("href") || "") ? "pz-ebook-klik" : "pz-poradie-klik";
+        window.PZ_KROK(k, tep(), true);
+      }, true);
+      return;
+    }
     if (p !== "/pred-zmenou") return;
     document.addEventListener("DOMContentLoaded", function () {
       var f = document.getElementById("zmenaForm");

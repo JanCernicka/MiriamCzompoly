@@ -52,6 +52,12 @@ const KROKY_PZ = [
   "pz-odoslal",            // odoslal otázky, v `meta` teplota (horuca / vlazna / studena)
   "pz-hovor-pristal",      // horúci: prišiel na /pred-zmenou-hovor
   "pz-hovor-rezervovany",  // horúci: rezervoval úvodný hovor
+  /* ďakovná stránka vlažných a studených /pred-zmenou-dakujem (3. 12. 2026), v `meta` teplota */
+  "pz-dakujem-pristal",    // prišiel na ďakovnú stránku
+  "pz-poradie-klik",       // klikol „Pozrieť Tvoje poradie krokov“
+  "pz-ebook-ponuka",       // stránka mu ukázala e-book za 19 € (len novostavba)
+  "pz-ebook-klik",         // klikol „Chcem e-book za 19 €“ (ide na FAPI)
+  "pz-zaujem-klik",        // klikol „Chcem vedieť viac“ (diagnostika)
 ];
 const VSETKY = new Set([...KROKY, ...KROKY_PLAN, ...KROKY_PZ]);
 const zoznam = (a) => a.map((k) => `'${k}'`).join(",");   // len konštanty z kódu, nič od používateľa

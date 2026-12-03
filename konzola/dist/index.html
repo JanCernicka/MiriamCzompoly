@@ -2383,52 +2383,125 @@ function kresliPlan(d) {
 }
 /* ── lievik Pred veľkou zmenou (/pred-zmenou), A/B test 2. 12. 2026 ─────────
    Kroky posiela web (functions/pred-zmenou.js a assets/js/pz-meranie.js), zberač ich vracia pri cast=pz
-   po variantoch. A = stránka ako bola, B = otázky hneď pod nadpisom, video a recenzie pod nimi. */
-const PZ_POPIS = {
-  "pz-pristal": "prišla na stránku",
-  "pz-video-zvuk": "pustila si video so zvukom",
-  "pz-video-polovica": "pozrela video aspoň do polovice",
-  "pz-formular-videl": "uvidela otázky",
-  "pz-formular-zacal": "začala vypĺňať",
-  "pz-odoslal": "odoslala otázky",
-  "pz-hovor-pristal": "prišla na rezerváciu hovoru",
-  "pz-hovor-rezervovany": "rezervovala si hovor",
+   po variantoch. A = stránka ako bola, B = otázky hneď pod nadpisom, video a recenzie pod nimi.
+   Prerobené 3. 12. 2026 (Jano: „nevidím tam to zelené, koľko rezervácií, veľké hore“, „prehľadný A/B test,
+   A a B rozdelené v strede obrazovky, jednoduché čísla“, „koľko z nich kliklo na to tlačidlo, že chcú ten e-book“).
+   Rovnaký vzhľad ako A/B test diagnostiky (abLead, abPas, abKarta). */
+const PZ_AB = {
+  a: { nazov: "A · naša", co: "video a recenzie, potom otázky" },
+  b: { nazov: "B · Miriamina", co: "otázky hneď hore" },
 };
-const PZ_ODDIEL = { "pz-pristal": "Stránka a otázky", "pz-hovor-pristal": "Horúce: úvodný hovor" };
-const PZ_SKUPINY = { horuca: "horúce", vlazna: "vlažné", studena: "studené" };
+const PZ_POPIS = {
+  "pz-pristal": "prišli na stránku",
+  "pz-video-zvuk": "pustili si video so zvukom",
+  "pz-video-polovica": "pozreli video aspoň do polovice",
+  "pz-formular-videl": "uvideli otázky",
+  "pz-formular-zacal": "začali vypĺňať",
+  "pz-odoslal": "odoslali otázky (lead)",
+  "pz-hovor-pristal": "prišli na rezerváciu hovoru",
+  "pz-hovor-rezervovany": "rezervovali úvodný hovor",
+  "pz-dakujem-pristal": "prišli na ďakovnú stránku",
+  "pz-poradie-klik": "klikli „Pozrieť poradie krokov“",
+  "pz-ebook-ponuka": "videli ponuku e-booku (len novostavba)",
+  "pz-ebook-klik": "klikli „Chcem e-book za 19 €“",
+  "pz-zaujem-klik": "klikli „Chcem vedieť viac“",
+};
+const pzSklon = (n, j, d, m) => n === 1 ? j : (n >= 2 && n <= 4 ? d : m);
+const pzN = (d, krok, v) => { const k = (d.lievik || []).find((x) => x.krok === krok) || {}; return v ? (k[v] || 0) : (k.a || 0) + (k.b || 0); };
+const pzSk = (d, v, sk) => (d.skupiny || []).filter((s) => (!v || s.v === v) && sk.includes(s.skupina)).reduce((x, s) => x + (s.ludi || 0), 0);
+const pzPct = (n, z) => z ? Math.round((n / z) * 1000) / 10 : null;
+
+/* Rozhoduje podiel ľudí, ktorí odoslali otázky. 🔴 Záver sa píše až pri aspoň 30 ľuďoch na variantu
+   a keď z-test povie, že rozdiel nie je náhoda (ako pri diagnostike). */
+function pzZaver(d) {
+  const na = pzN(d, "pz-pristal", "a"), nb = pzN(d, "pz-pristal", "b");
+  const xa = pzN(d, "pz-odoslal", "a"), xb = pzN(d, "pz-odoslal", "b");
+  if (na < 30 || nb < 30) return { text: `Na porovnanie je zatiaľ málo ľudí (A ${na}, B ${nb}). Kým nebude aspoň 30 návštev na každú variantu, rozdiel sa nedá odlíšiť od náhody.`, vedie: null };
+  const pa = xa / na, pb = xb / nb, pp = (xa + xb) / (na + nb);
+  const se = Math.sqrt(pp * (1 - pp) * (1 / na + 1 / nb));
+  const z = se ? (pb - pa) / se : 0;
+  const bodov = Math.abs(Math.round((pb - pa) * 1000) / 10);
+  if (Math.abs(z) >= 1.96) {
+    const v = z > 0 ? "b" : "a";
+    return { text: `Vyhráva <b>${PZ_AB[v].nazov}</b> (${PZ_AB[v].co}), o ${bodov} percentuálneho bodu viac ľudí odošle otázky. Rozdiel už nie je náhoda.`, vedie: v };
+  }
+  return { text: `Rozdiel je zatiaľ ${bodov} percentuálneho bodu, ale to je ešte v rámci náhody. Nechajte test bežať, netreba nič prehadzovať.`, vedie: null };
+}
+
+function pzKarta(d, v, vedie) {
+  const p = PZ_AB[v], ludi = pzN(d, "pz-pristal", v), lead = pzN(d, "pz-odoslal", v), hovor = pzN(d, "pz-hovor-rezervovany", v);
+  const riadky = [
+    ["prišli na stránku", ludi],
+    ["uvideli otázky", pzN(d, "pz-formular-videl", v)],
+    ["odoslali otázky", lead],
+    ["rezervovali úvodný hovor", hovor],
+    ["klikli na e-book", pzN(d, "pz-ebook-klik", v)],
+  ];
+  const r = riadky.map(([t, n]) => { const x = pzPct(n, ludi);
+    return `<tr><td>${t}</td><td class="c">${n}</td><td class="p">${x === null ? "" : x + " %"}</td></tr>`; }).join("");
+  const miera = pzPct(lead, ludi);
+  return `<div class="abKarta${vedie ? " vedie" : ""}">
+    <div class="abHlava"><b>${p.nazov}</b><span class="co">${p.co}</span></div>
+    <div class="abCislo">
+      <p class="abMiera${ludi ? "" : " abMalo"}">${ludi ? (miera || 0) + " %" : "zatiaľ nikto"}
+        <small>${ludi ? `otázky odoslalo ${lead} z ${ludi}` : "z tejto varianty ešte neprišiel nikto"}</small></p>
+      <span class="abKartaLead"><i></i><b>${hovor}</b><u>${pzSklon(hovor, "hovor", "hovory", "hovorov")}</u></span>
+    </div>
+    <table class="abT"><tbody>${r}</tbody></table></div>`;
+}
 
 function kresliPz(d) {
-  const f = new Date(d.od).toLocaleString("sk-SK", { day: "numeric", month: "numeric",
-    hour: "2-digit", minute: "2-digit" });
-  const pct = (x) => x === null || x === undefined ? "" : x + " %";
-  let html = `<p class="podnadpis">A je stránka, ako bola: nadpis, video, recenzie, potom otázky.
-    B má otázky hneď pod nadpisom, video a recenzie pod nimi (na mobile aj na počítači).
-    Každý človek vidí stále tú istú variantu. Počíta sa od ${f} po teraz, percentá sú z ľudí, ktorí prišli na stránku.</p>`;
-  html += `<table class="lievikT"><thead><tr><th></th><th>A ľudí</th><th>A</th><th>B ľudí</th><th>B</th></tr></thead><tbody>`;
-  for (const k of d.lievik || []) {
-    const popis = PZ_POPIS[k.krok];
-    if (!popis) continue;
-    if (PZ_ODDIEL[k.krok]) html += `<tr><th colspan="5">${PZ_ODDIEL[k.krok]}</th></tr>`;
-    html += `<tr><td>${popis}</td><td class="lievikC">${k.a}</td><td class="lievikC">${pct(k.aPct)}</td>
-      <td class="lievikC">${k.b}</td><td class="lievikC">${pct(k.bPct)}</td></tr>`;
+  const f = new Date(d.od).toLocaleString("sk-SK", { day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit" });
+  const hovory = pzN(d, "pz-hovor-rezervovany"), leady = pzN(d, "pz-odoslal");
+  const ebook = pzN(d, "pz-ebook-klik"), zaujem = pzN(d, "pz-zaujem-klik");
+  let html = `<p class="podnadpis">Počíta sa od ${f} po teraz. Jedna adresa, polovica ľudí vidí A, polovica B,
+    a každý vidí stále tú istú.</p>`;
+  html += `<div class="abLead"><span class="bodka"></span><b>${hovory}</b>
+    <span>${pzSklon(hovory, "rezervovaný úvodný hovor", "rezervované úvodné hovory", "rezervovaných úvodných hovorov")}</span></div>`;
+  html += `<p class="podnadpis" style="text-align:center;margin-top:8px">${leady} ${pzSklon(leady, "lead", "leady", "leadov")}
+    (odoslali otázky) · ${ebook} ${pzSklon(ebook, "klik", "kliky", "klikov")} na e-book za 19 € · ${zaujem}× „Chcem vedieť viac“</p>`;
+  const z = pzZaver(d);
+  html += `<div class="abVetvy" aria-hidden="true"><span class="zvislo"></span><span class="vodorovne"></span>
+    <span class="vetva vlavo"></span><span class="vetva vpravo"></span></div>`;
+  html += `<div class="abPas">${pzKarta(d, "a", z.vedie === "a")}${pzKarta(d, "b", z.vedie === "b")}</div>`;
+  html += `<p class="abZaver${z.vedie ? "" : " abMalo"}">${z.text}</p>`;
+
+  /* Cesty: každý riadok A, B a spolu. „Odpadlo“ len tam, kade musí prejsť každý z predošlého riadku. */
+  const cesty = [
+    ["Stránka a otázky", [
+      ["pz-pristal"], ["pz-formular-videl", "pz-pristal"], ["pz-formular-zacal", "pz-formular-videl"], ["pz-odoslal", "pz-formular-zacal"],
+      ["pz-video-zvuk"]]],
+    ["Horúci → úvodný hovor", [
+      ["sk:horuca"], ["pz-hovor-pristal", "sk:horuca"], ["pz-hovor-rezervovany", "pz-hovor-pristal"]]],
+    ["Vlažní a studení → ďakovná stránka (kliky sa merajú od 3. 12.)", [
+      /* 🔴 ďakovná stránka sa meria až od 3. 12., A/B od 2. 12.: „odpadlo“ medzi nimi by klamalo */
+      ["sk:vlazna,studena"], ["pz-dakujem-pristal"], ["pz-poradie-klik"],
+      ["pz-ebook-ponuka"], ["pz-ebook-klik", "pz-ebook-ponuka"], ["pz-zaujem-klik"]]],
+  ];
+  const hodnota = (k, v) => k.startsWith("sk:") ? pzSk(d, v, k.slice(3).split(",")) : pzN(d, k, v);
+  const nazov = (k) => k === "sk:horuca" ? "odoslali otázky ako horúci" : k === "sk:vlazna,studena" ? "odoslali otázky ako vlažní alebo studení" : PZ_POPIS[k] || k;
+  html += `<h3>Cesty zákazníkov a kde odpadávajú</h3><table class="lievikT"><thead><tr>
+    <th>krok</th><th>${PZ_AB.a.nazov}</th><th>${PZ_AB.b.nazov}</th><th>spolu</th><th></th></tr></thead><tbody>`;
+  for (const [oddiel, kroky] of cesty) {
+    html += `<tr><th colspan="5">${oddiel}</th></tr>`;
+    for (const [k, pred] of kroky) {
+      const a = hodnota(k, "a"), b = hodnota(k, "b"), sp = a + b;
+      const o = pred ? hodnota(pred, "a") + hodnota(pred, "b") - sp : 0;
+      html += `<tr><td>${nazov(k)}</td><td class="lievikC">${a}</td><td class="lievikC">${b}</td>
+        <td class="lievikC"><b>${sp}</b></td><td>${o > 0 ? `<span class="lievikStrata">odpadlo ${o}</span>` : ""}</td></tr>`;
+    }
   }
   html += "</tbody></table>";
-  const odosl = (v) => ((d.lievik || []).find((k) => k.krok === "pz-odoslal") || {})[v] || 0;
-  html += `<p class="podnadpis">Víťaz sa vyhlasuje až pri dostatku leadov, pri pár ľuďoch je rozdiel náhoda.
-    Zatiaľ odoslalo otázky A ${odosl("a")}, B ${odosl("b")}.</p>`;
-  const sk = (d.skupiny || []).filter((s) => s.ludi);
-  if (sk.length) {
-    const t = (v) => sk.filter((s) => s.v === v).map((s) =>
-      `${bezpecne(PZ_SKUPINY[s.skupina] || s.skupina || "bez skupiny")} ${s.ludi}`).join(", ") || "nikto";
-    html += `<p class="podnadpis">Odoslané otázky podľa skupiny: A ${t("a")}; B ${t("b")}.</p>`;
-  }
+  html += `<p class="podnadpis">E-book „Kým podpíšeš preberací protokol“ ponúka ďakovná stránka len pri novostavbe
+    (studeným ako prvý, vlažným pod diagnostikou). Kliky na ďakovnej stránke sa merajú od 3. 12. Nákup prebieha na FAPI, ten tu nevidno.</p>`;
+
   if ((d.podlaZariadenia || []).length) {
-    html += `<h3>Podľa zariadenia</h3><table class='lievikT'><thead><tr><th></th><th>variant</th><th>ľudí</th>
+    html += `<h3>Podľa zariadenia</h3><table class='lievikT'><thead><tr><th></th><th>varianta</th><th>ľudí</th>
       <th>uvideli otázky</th><th>odoslali</th></tr></thead><tbody>`;
-    for (const z of d.podlaZariadenia) {
-      const p = (n) => z.ludi ? ` (${Math.round((n / z.ludi) * 100)} %)` : "";
-      html += `<tr><td>${bezpecne(z.zariadenie)}</td><td class="lievikC">${bezpecne(String(z.v).toUpperCase())}</td>
-        <td class="lievikC">${z.ludi}</td><td>${z.videli}${p(z.videli)}</td><td>${z.odoslali}${p(z.odoslali)}</td></tr>`;
+    for (const x of d.podlaZariadenia) {
+      const p = (n) => x.ludi ? ` (${Math.round((n / x.ludi) * 100)} %)` : "";
+      html += `<tr><td>${bezpecne(x.zariadenie)}</td><td class="lievikC">${bezpecne(String(x.v).toUpperCase())}</td>
+        <td class="lievikC">${x.ludi}</td><td>${x.videli}${p(x.videli)}</td><td>${x.odoslali}${p(x.odoslali)}</td></tr>`;
     }
     html += "</tbody></table>";
   }
@@ -2440,9 +2513,6 @@ function kresliPz(d) {
         <td class="lievikC">${k.odoslali}</td><td class="lievikC">${k.hovor}</td></tr>`;
     }
     html += "</tbody></table>";
-  }
-  if (!(d.lievik || []).some((k) => k.a || k.b)) {
-    html += `<p class="podnadpis">Zatiaľ tu nikto nie je. Čísla pribudnú, keď beží reklama.</p>`;
   }
   return html;
 }
