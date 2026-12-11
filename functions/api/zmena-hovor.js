@@ -10,7 +10,7 @@
  * TEST_REZIM=1: nič sa nezapíše. TEST_REZIM=ghl-bez-sprav: zapíše sa všetko, ale nič neodíde.
  */
 import { GHL, json, hlavicky, nastavene, volneSloty,
-         KALENDAR_PLAN_ID, KALENDAR_ZMENA_ID, MIRIAM_USER_ID, FAZA_HOVOR, FAZA_LEAD, FAZA_LEAD_MAGNET, MIRIAM_KONTAKT_ID, prilezitost } from "../_lib/ghl.js";
+         KALENDAR_PLAN_ID, KALENDAR_ZMENA_ID, MIRIAM_USER_ID, FAZA_HOVOR, FAZA_LEAD, FAZA_LEAD_MAGNET, MIRIAM_KONTAKT_ID, prilezitost, rozdelMeno } from "../_lib/ghl.js";
 import { kedyText, gsm, smsOk } from "../_lib/profil.js";
 import { PZ, ZNACKA, odkazPoradie, WEB } from "../_lib/pz.js";
 
@@ -37,7 +37,8 @@ export async function onRequestPost({ request, env }) {
   let b;
   try { b = await request.json(); } catch { return json({ ok: false, error: "bad_json" }, 400); }
   const start = cisty(b.start, 40), startMs = Date.parse(start);
-  const meno = cisty(b.meno, 60), email = cisty(b.email, 254).toLowerCase(), tel = telefon(b.telefon);
+  const celeMeno = cisty(b.meno, 60), email = cisty(b.email, 254).toLowerCase(), tel = telefon(b.telefon);
+  const { krstne: meno, priezvisko } = rozdelMeno(celeMeno);
   if (isNaN(startMs) || startMs < Date.now()) return json({ ok: false, error: "bad_start" }, 400);
   if (!isEmail(email) || !tel) return json({ ok: false, error: "bad_contact" }, 400);
   const o = b.odpovede && PZ.platne(b.odpovede) ? b.odpovede : null;   // z e-mailu prichádza bez odpovedí
@@ -57,6 +58,7 @@ export async function onRequestPost({ request, env }) {
 
     const telo = { locationId: env.GHL_LOCATION_ID, email, phone: tel, source: ZDROJ };
     if (meno.length >= 2) telo.firstName = meno;
+    if (meno.length >= 2 && priezvisko) telo.lastName = priezvisko;
     const up = await fetch(`${GHL}/contacts/upsert`, { method: "POST", headers: H, body: JSON.stringify(telo) });
     const upd = await up.json().catch(() => ({}));
     const id = upd.contact && upd.contact.id;
@@ -65,6 +67,8 @@ export async function onRequestPost({ request, env }) {
     // 🔴 200 OK nie je dôkaz: Miriam volá na číslo z kontaktu (rovnaké pasce ako /api/rozhovor)
     const c = ((await (await fetch(`${GHL}/contacts/${id}`, { headers: H })).json().catch(() => ({}))).contact) || {};
     const krstne = meno.length >= 2 ? meno : (c.firstName || "");
+    // Pre Miriam (kalendár, karta, SMS) celé meno, nech vie, kto to je. Zákazníčke len krstné (11. 12.).
+    const celeProMiriam = celeMeno.length >= 2 ? celeMeno : krstne;
     let smsKontakt = id, inyKontakt = null;
     if (c.phone !== tel) {
       const dr = await fetch(`${GHL}/contacts/search/duplicate?locationId=${env.GHL_LOCATION_ID}&number=${encodeURIComponent(tel)}`, { headers: H });
@@ -79,7 +83,7 @@ export async function onRequestPost({ request, env }) {
     const ap = await fetch(`${GHL}/calendars/events/appointments`, { method: "POST", headers: hlavicky(env, "2021-04-15"),
       body: JSON.stringify({ calendarId: KALENDAR_ZMENA_ID, locationId: env.GHL_LOCATION_ID, contactId: id,
         assignedUserId: MIRIAM_USER_ID, startTime: new Date(startMs).toISOString(),
-        endTime: new Date(startMs + DLZKA_MIN * 60000).toISOString(), title: `Úvodný hovor (Pred zmenou): ${krstne || email}`,
+        endTime: new Date(startMs + DLZKA_MIN * 60000).toISOString(), title: `Úvodný hovor (Pred zmenou): ${celeProMiriam || email}`,
         appointmentStatus: "confirmed", address: `Telefonát, Miriam volá na ${tel}`, toNotify: !ticho }) });
     const apd = await ap.json().catch(() => ({}));
     if (!ap.ok) {
@@ -89,7 +93,7 @@ export async function onRequestPost({ request, env }) {
       return json({ ok: false, error: "ghl_appointment" }, 502);
     }
 
-    await prilezitost(env, id, { faza: FAZA_HOVOR, posunZ: [FAZA_LEAD, FAZA_LEAD_MAGNET], nazov: `${krstne || email} · ${tel}`, zdroj: "Pred veľkou zmenou" });
+    await prilezitost(env, id, { faza: FAZA_HOVOR, posunZ: [FAZA_LEAD, FAZA_LEAD_MAGNET], nazov: `${celeProMiriam || email} · ${tel}`, zdroj: "Pred veľkou zmenou" });
 
     const odkaz = o ? odkazPoradie(base, o, krstne) : "";
     const nt = await fetch(`${GHL}/contacts/${id}/notes`, { method: "POST", headers: H,
@@ -101,10 +105,11 @@ export async function onRequestPost({ request, env }) {
       const kedy = kedyText(startMs);
       const html = `<div style="font-family:Arial,Helvetica,sans-serif;font-size:16px;line-height:1.55;color:#262019;max-width:560px">` +
         `<p>Ahoj${krstne ? " " + esc(krstne) : ""},</p><p>ďakujem, úvodný hovor máme <b>${esc(kedy)}</b>. Zavolám ti na číslo ${esc(tel)}, potrvá 10 minút.</p>` +
-        `<p>Tvoje odpovede už mám pred sebou. Doplníš mi, čo sa do otázok nezmestilo, a ja ti poviem, či a ako ti viem pomôcť.</p>` +
+        `<p>Tvoje odpovede už mám pred sebou. Za 10 minút mi povieš, s čím potrebuješ pomôcť, a ja ti navrhnem, ako ďalej.</p>` +
         `<p>Ak ti čas nebude vyhovovať, odpíš mi a dohodneme iný.</p><p>Miriam</p></div>`;
-      const sms = gsm(`Miriam Czompoly: uvodny hovor mame ${kedyText(startMs, true)}. Zavolam ti na toto cislo. Ak ti cas nevyhovuje, odpis sem.`);
-      const m = gsm(krstne || email).slice(0, 24), plan = odkaz.replace(/^https?:\/\/(www\.)?/, "");
+      // Miriam 9. 12.: nie je jasné, načo je hovor, napíš, čo z neho budú mať. Najdlhší deň a čas: 149 znakov.
+      const sms = gsm(`Miriam Czompoly: volam ti ${kedyText(startMs, true)}. Za 10 minut mi povies, s cim potrebujes pomoct, a ja ti navrhnem, ako dalej. Iny cas? Odpis sem.`);
+      const m = gsm(celeProMiriam || email).slice(0, 24), plan = odkaz.replace(/^https?:\/\/(www\.)?/, "");
       let smsM = gsm(`UVODNY HOVOR ${kedyText(startMs, true).replace(/^vo? /, "")}: ${m}, ${tel}.` + (plan ? ` Poradie: ${plan}` : ""));
       if (smsM.length > 160) smsM = gsm(`UVODNY HOVOR ${kedyText(startMs, true).replace(/^vo? /, "")}: ${m}, ${tel}. Odpovede su v poznamke kontaktu.`).slice(0, 160);
       if (!smsOk(sms) || !smsOk(smsM)) console.error("zmena-hovor: SMS nie je čisté GSM-7 do 160 znakov");
@@ -112,7 +117,7 @@ export async function onRequestPost({ request, env }) {
       const nasTest = /^team\+[^@\s]+@shapelesai\.com$/.test(email);
       if (nasTest) console.log("zmena-hovor: testovacia adresa, SMS Miriam vynechaná");
       await Promise.all([
-        posli(env, { type: "Email", contactId: id, subject: `Úvodný hovor ${kedy}`, html }),
+        posli(env, { type: "Email", contactId: id, subject: `Volám ti ${kedy}`, html }),
         posli(env, { type: "SMS", contactId: smsKontakt, message: sms }),
         nasTest ? Promise.resolve(true) : posli(env, { type: "SMS", contactId: MIRIAM_KONTAKT_ID, message: smsM }),
       ]);

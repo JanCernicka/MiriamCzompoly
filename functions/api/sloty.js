@@ -56,7 +56,7 @@ export async function onRequestGet({ request, env, waitUntil }) {
     const sloty = await volneSloty(env, teraz, teraz + 14 * 86400000, kalendar);
     const days = Object.keys(sloty).sort()
       .map((date) => ({ date, slots: sloty[date].filter((s) => minuty.includes(s.slice(14, 16))).slice(0, naDen) }))
-      .filter((d) => d.slots.length).slice(0, 5);
+      .filter((d) => d.slots.length).slice(0, rozhovor ? 3 : 5);   // krátky hovor: 3 najbližšie dni (Jano 11. 12.)
     const odpoved = json({ ok: true, days });
     if (cache) {
       const doCache = new Response(odpoved.clone().body, odpoved);

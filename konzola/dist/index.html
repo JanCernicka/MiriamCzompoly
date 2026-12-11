@@ -798,6 +798,29 @@ a.kRiadok:active{background:var(--papier)}
 .rozhovor .vrch .vybavene:hover{background:color-mix(in srgb,var(--dobre) 10%,var(--biela))}
 .rozhovor .vrch .vybavene[hidden]{display:none}
 .rozhovor .vrch .vybavene[disabled]{opacity:.6;cursor:default}
+/* Pás nad rozhovorom (11. 12. 2026): hovor s tlačidlom Zrušiť termín a vyradenie z automatiky. */
+.pas{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:8px 16px;font-size:13px;
+  border-bottom:1px solid var(--linka);background:var(--papier)}
+.pas[hidden]{display:none}
+.pas .termin{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.pas .termin.rusi{color:var(--zle);font-weight:600}
+.pas .termin.rusi::before{content:"Píše o zrušení.";font-weight:700}
+.pas button{font:inherit;font-size:12.5px;font-weight:600;border:1px solid var(--linka);background:var(--biela);
+  border-radius:999px;padding:5px 12px;cursor:pointer;color:var(--text)}
+.pas button:hover{border-color:var(--sivy)}
+.pas button.cervene{color:var(--zle);border-color:color-mix(in srgb,var(--zle) 45%,var(--biela))}
+.pas button[disabled]{opacity:.55;cursor:default}
+.pas .automatika{margin-left:auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap;color:var(--sivy)}
+.pas .stav-auto{font-weight:600}
+.prilohy{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 2px}
+.prilohy a{display:block;border-radius:10px;overflow:hidden;background:color-mix(in srgb,currentColor 8%,transparent);color:inherit}
+.prilohy img{display:block;max-width:220px;max-height:220px;object-fit:cover}
+.prilohy a.subor{padding:7px 11px;font-size:13px;font-weight:600;text-decoration:underline}
+.prilohy a.subor::after{content:"Otvoriť prílohu"}
+.oznam{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:90;
+  background:var(--text);color:var(--biela);font-size:13.5px;font-weight:600;padding:9px 16px;border-radius:999px;
+  box-shadow:var(--tien);max-width:calc(100vw - 32px)}
+.oznam[hidden]{display:none}
 @media(max-width:760px){
   body.otvoreny .konvStlpec{display:none}
   .hladaj{font-size:16px}
@@ -865,6 +888,7 @@ a.kRiadok:active{background:var(--papier)}
           <button type="button" class="vybavene" id="vybavene" hidden
             title="Rozhovor zmizne z nevybavených">✓ Vybavené</button>
         </div>
+        <div class="pas" id="pas" hidden></div>
         <div class="tok" id="tok"><div class="stav">Vyberte niekoho zo zoznamu vľavo.</div></div>
         <div class="odpovedam" id="odpovedam">
           Odpovedáte na: <b id="odpovedamNa"></b>
@@ -975,14 +999,40 @@ let KANAL = "sms";
 let OTVORENY = null;
 let NA_CO = "";
 
+/* 🔴 11. 12. 2026: u Miriam prehliadač občas preruší spojenie (Cloudflare: 43 prerušení od 1. 12.,
+   31 z nich 9. 12. večer, server pritom odpovedal vždy v poriadku). Čítanie sa preto samo skúsi znova,
+   s oznamom „skúšam znova“. Zápisy (odoslanie, presun, zrušenie) sa NEopakujú naslepo: pri výpadku
+   vrátia siet: true a volajúci si overí, či sa zápis stihol. */
+const CITANIE = new Set(["/api/konverzacie", "/api/sprava", "/api/karta", "/api/prilezitosti", "/api/prehlad",
+  "/api/lievik", "/api/ab", "/api/kalendar"]);
+function oznam(text, ms) {
+  let o = document.getElementById("oznam");
+  if (!o) { o = document.createElement("div"); o.id = "oznam"; o.className = "oznam"; o.setAttribute("role", "status"); document.body.appendChild(o); }
+  o.textContent = text; o.hidden = !text;
+  clearTimeout(oznam.t);
+  if (text && ms) oznam.t = setTimeout(() => { o.hidden = true; }, ms);
+}
 async function api(cesta, telo) {
-  try {
-    const r = await fetch(cesta, {
-      method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ heslo: HESLO, ...(telo || {}) }),
-    });
-    return await r.json();
-  } catch (e) { return { ok: false, error: String(e) }; }
+  const pokusy = CITANIE.has(cesta) ? 3 : 1;
+  for (let i = 0; i < pokusy; i++) {
+    const ctrl = new AbortController();
+    const limit = setTimeout(() => ctrl.abort(), cesta === "/api/odpovedz" ? 45000 : 30000);
+    try {
+      const r = await fetch(cesta, {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ heslo: HESLO, ...(telo || {}) }), signal: ctrl.signal,
+      });
+      const d = await r.json();
+      clearTimeout(limit);
+      if (i > 0) oznam("");
+      return d;
+    } catch (e) {
+      clearTimeout(limit);
+      if (i < pokusy - 1) { oznam("Spojenie vypadlo, skúšam znova…"); await new Promise((ok) => setTimeout(ok, 1500 * (i + 1))); continue; }
+      if (pokusy > 1) oznam("Nepodarilo sa načítať. Skontrolujte internet a skúste znova.", 6000);
+      return { ok: false, siet: true, error: "Spojenie s konzolou vypadlo." };
+    }
+  }
 }
 
 function cas(x) {
@@ -1501,8 +1551,19 @@ $("#vybavene").addEventListener("click", async () => {
 const NAZVY = { sms: "SMS", email: "E-mail", chat: "Chat na webe", fb: "Messenger",
                 ig: "Instagram", whatsapp: "WhatsApp", gmb: "Google", recenzia: "Recenzia" };
 
+/* Rozpísaný text patrí človeku, ktorému sa písal (11. 12. 2026). 2. 12. odišla SMS pre jednu
+   zákazníčku inej: text ostal v políčku a konzola posiela vždy tomu, kto je práve otvorený. */
+const ROZPISANE = {};
+let AKTUALNY = null;   // posledná odpoveď /api/sprava otvoreného človeka
 async function otvor(contactId) {
+  if (OTVORENY && OTVORENY !== contactId) {
+    ROZPISANE[OTVORENY] = $("#text").value;
+    $("#text").value = ROZPISANE[contactId] || "";
+    $("#text").style.height = "auto";
+  }
   OTVORENY = contactId;
+  AKTUALNY = null;
+  $("#pas").hidden = true;
   document.body.classList.add("otvoreny");
   $$(".polozka").forEach((p) => p.classList.toggle("tu", p.dataset.id === contactId));
   $("#tok").innerHTML = '<div class="kostra"><i></i><i></i><i></i></div>';
@@ -1513,7 +1574,9 @@ async function otvor(contactId) {
   if (contactId !== OTVORENY) return;
   if (!r.ok) { $("#tok").innerHTML =
     `<div class="stav chyba">${bezpecne(r.error || "nedostupné")}</div>`; return; }
+  AKTUALNY = r;
   $("#ktoMeno").textContent = r.meno;
+  vykresliPas(r);
   $("#ktoKontakt").textContent = [r.tel, r.email, r.kedy ? "Začať: " + r.kedy : "", r.rozpocet ? "Rozpočet: " + r.rozpocet : ""].filter(Boolean).join(" · ");
   $("#vybavene").hidden = !(r.neprecitane > 0);
   vykresliKanaly(r.kanaly || []);
@@ -1560,6 +1623,82 @@ function zluc(spravy) {
   return von;
 }
 
+/* Prílohy: adresy z GHL nemajú príponu, tak sa skúsi obrázok a keď sa nenačíta, ostane odkaz. */
+function prilohyHtml(p) {
+  const zoznam = (p || []).filter((u) => /^https:\/\//i.test(u));
+  if (!zoznam.length) return "";
+  return `<div class="prilohy">${zoznam.map((u) => `<a href="${bezpecne(u)}" target="_blank" rel="noopener">` +
+    `<img src="${bezpecne(u)}" alt="Príloha" loading="lazy" onerror="this.parentNode.classList.add('subor');this.remove()"></a>`).join("")}</div>`;
+}
+
+const bezDiakritiky = (x) => String(x || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+const DNI_TERMIN = ["ne", "po", "ut", "st", "št", "pi", "so"];
+function terminText(iso) {
+  const d = new Date(/^\d{4}-\d{2}-\d{2} \d/.test(iso) ? iso.replace(" ", "T") : iso);
+  if (isNaN(d)) return "";
+  return `${DNI_TERMIN[d.getDay()]} ${d.getDate()}. ${d.getMonth() + 1}. o ${d.toLocaleTimeString("sk-SK", { hour: "2-digit", minute: "2-digit" })}`;
+}
+/* Zákazník píše o zrušení? Len posledná správa od neho, bez diakritiky: zrušiť, zruším, ruším, nestihnem, neprídem. */
+function piseOZruseni(spravy) {
+  const od = (spravy || []).filter((x) => x.druh === "sprava" && x.smer === "inbound");
+  const posledna = od[od.length - 1];
+  return !!posledna && /\b(zrus|rusim|rusime|nestihnem|nepridem|presunut|presunme)/.test(bezDiakritiky(posledna.text));
+}
+function vykresliPas(r) {
+  const pas = $("#pas"), kusy = [];
+  const t = (r.terminy || [])[0];
+  if (t) {
+    kusy.push(`<div class="termin${piseOZruseni(r.spravy) ? " rusi" : ""}"><span>${bezpecne(/hovor/i.test(t.nazov) ? "Hovor" : "Termín")}: ` +
+      `<b>${bezpecne(terminText(t.zaciatok))}</b></span>` +
+      `<button type="button" class="cervene" data-termin="${bezpecne(t.id)}">Zrušiť termín</button></div>`);
+  }
+  const stav = r.automatika === "odhlaseny" ? "Odhlásený zo všetkého" : r.automatika === "zastavena" ? "Automatika zastavená" : "";
+  kusy.push(`<div class="automatika">` + (stav ? `<span class="stav-auto">${stav}</span>` : "") +
+    (r.automatika === "bezi" ? `<button type="button" data-vyrad="automatika">Vyradiť z automatiky</button>` : "") +
+    (r.automatika !== "odhlaseny" ? `<button type="button" data-vyrad="vsetko">Odhlásiť zo všetkého</button>` : "") + `</div>`);
+  pas.innerHTML = kusy.join("");
+  pas.hidden = false;
+}
+$("#pas").addEventListener("click", async (e) => {
+  const b = e.target.closest("button");
+  if (!b || !OTVORENY) return;
+  const cid = OTVORENY, meno = (AKTUALNY && AKTUALNY.meno) || "";
+  if (b.dataset.termin) {
+    const t = ((AKTUALNY && AKTUALNY.terminy) || []).find((x) => x.id === b.dataset.termin);
+    if (!confirm(`Zrušiť termín ${t ? terminText(t.zaciatok) : ""} (${meno})?\n\nPripomienky sa zastavia. Zákazníkovi to konzola nenapíše, odpíšte mu sama.`)) return;
+    b.disabled = true;
+    const r = await api("/api/zrus-termin", { contactId: cid, terminId: b.dataset.termin });
+    b.disabled = false;
+    if (!r.ok) { alert((r.error || "Zrušenie zlyhalo.") + (r.siet ? " Otvorte rozhovor znova a pozrite, či termín ešte visí." : "")); }
+    else oznam("Termín je zrušený, pripomienky sa zastavia.", 4000);
+    if (cid === OTVORENY) otvor(cid);
+    return;
+  }
+  if (b.dataset.vyrad) {
+    const vsetko = b.dataset.vyrad === "vsetko";
+    if (!confirm(vsetko
+      ? `Odhlásiť ${meno} zo všetkého?\n\nAutomatika sa zastaví a GHL tomuto kontaktu už nepošle žiadny e-mail ani SMS, ani od Vás.`
+      : `Vyradiť ${meno} z automatiky?\n\nAutomatické e-maily sa zastavia. Osobne písať môžete ďalej.`)) return;
+    b.disabled = true;
+    const r = await api("/api/vyrad", { contactId: cid, ako: b.dataset.vyrad });
+    b.disabled = false;
+    if (!r.ok) alert(r.error || "Nepodarilo sa.");
+    else oznam(vsetko ? "Odhlásené zo všetkého." : "Automatika je zastavená.", 4000);
+    if (cid === OTVORENY) otvor(cid);
+  }
+});
+
+/* Oslovenie v správe nesedí s otvoreným kontaktom? (2. 12. odišla SMS „Dobrý deň, M…“ inej zákazníčke.)
+   Porovnávajú sa prvé tri písmená, aby prešlo „Zuzka“ aj „Ireno“. Meno sa hľadá aj v e-maile. */
+function oslovenieNesedi(text, r) {
+  const m = String(text || "").match(/^\s*(?:ahoj|dobr[ýy]\s+(?:de[ňn]|ve[čc]er|r[áa]no)|mil[áa]|mil[ýy]|zdrav[íi]m|ahojte|[čc]au)[\s,!]+(?:pani\s+|p[áa]n\s+)?([\p{L}]{3,})/iu);
+  if (!m || !r) return "";
+  const slova = bezDiakritiky(`${r.meno || ""} ${String(r.email || "").split("@")[0]}`).split(/[^a-z]+/).filter((w) => w.length >= 3);
+  if (!slova.length || r.meno === "Bez mena") return "";
+  const o = bezDiakritiky(m[1]).slice(0, 3);
+  return slova.some((w) => w.includes(o)) ? "" : m[1];
+}
+
 function riadok(s, predosla) {
   if (s.druh === "udalost") {
     const kolko = s.kolko > 1 ? ` (${s.kolko}×)` : "";
@@ -1583,7 +1722,8 @@ function riadok(s, predosla) {
     s.predmet ? `<div class="predmet">${bezpecne(s.predmet)}</div>` : "",
     // Odpoveď na e-mail: len jedna veta, na čo odpovedá, nie celý citovaný e-mail (Jano 7. 11.).
     s.odpovedNa ? `<div class="odpoved-na">Odpoveď na e-mail „${bezpecne(s.odpovedNa)}“</div>` : "",
-    `<span class="t">${bezpecne(s.text)}</span>`,
+    s.text ? `<span class="t">${bezpecne(s.text)}</span>` : "",
+    prilohyHtml(s.prilohy),
     `<div class="meta">${cas(s.kedy)}${s.stav ? " · " + s.stav : ""}</div>`,
     daSaOdpovedat ? `<button class="odpovedz" data-email="${bezpecne(s.emailId)}" data-predmet="${bezpecne(s.predmet || s.odpovedNa || "")}">Odpovedať na tento e-mail</button>` : "",
   ];
@@ -1639,18 +1779,35 @@ $("#text").addEventListener("input", (e) => {
 async function posliOdpoved() {
   const text = $("#text").value.trim();
   if (!text || !OTVORENY) return;
+  const cid = OTVORENY;
+  const ine = oslovenieNesedi(text, AKTUALNY);
+  if (ine && !confirm(`Správa oslovuje „${ine}“, ale otvorený je rozhovor s „${(AKTUALNY && AKTUALNY.meno) || ""}“.\n\nNaozaj ju poslať tomuto človeku?`)) return;
   $("#posli").disabled = true;
   $("#posli").textContent = "Posielam…";
-  const r = await api("/api/odpovedz", { contactId: OTVORENY, text, kanal: KANAL,
+  let r = await api("/api/odpovedz", { contactId: cid, text, kanal: KANAL,
     predmet: $("#predmet").value.trim(), odpovedNa: NA_CO });
+  if (!r.ok && r.siet) {
+    // Spojenie vypadlo, ale GHL správu mohol poslať. Najprv sa pozrieť, nie poslať znova.
+    $("#posli").textContent = "Overujem…";
+    oznam("Spojenie vypadlo, overujem, či správa odišla…");
+    await new Promise((ok) => setTimeout(ok, 4000));
+    const k = await api("/api/sprava", { contactId: cid });
+    const hladam = text.replace(/\s+/g, " ").trim().toLowerCase().slice(0, 200);
+    const odisla = k.ok && (k.spravy || []).some((x) => x.druh === "sprava" && x.smer === "outbound" &&
+      Date.now() - Date.parse(x.kedy) < 10 * 60000 && String(x.text || "").replace(/\s+/g, " ").trim().toLowerCase().slice(0, 200) === hladam);
+    oznam("");
+    r = odisla ? { ok: true } : { ok: false, error: "Správa neodišla. Skúste ju poslať znova." };
+  }
   $("#posli").disabled = false;
   $("#posli").textContent = "Odoslať";
   if (!r.ok) { alert(r.error || "Odoslanie zlyhalo."); return; }
-  $("#text").value = "";
+  if (r.uzOdoslane) oznam("Táto správa už odišla pred chvíľou, druhýkrát som ju neposlal.", 6000);
+  if (cid === OTVORENY) $("#text").value = "";
+  delete ROZPISANE[cid];
   $("#text").style.height = "auto";
   // 🔴 Nekreslím správu z hlavy. Načítam rozhovor späť, nech je v konzole to,
   //    čo naozaj leží v GHL, a nie to, čo som dúfal, že sa uložilo.
-  await otvor(OTVORENY);
+  if (cid === OTVORENY) await otvor(cid);
   nacitajKonverzacie(true);
 }
 $("#posli").addEventListener("click", posliOdpoved);

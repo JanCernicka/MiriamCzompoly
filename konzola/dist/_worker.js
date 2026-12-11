@@ -13,7 +13,9 @@
  *
  *   POST /api/konverzacie   zoznam rozhovorov
  *   POST /api/sprava        správy jedného rozhovoru
- *   POST /api/odpovedz      odoslanie odpovede
+ *   POST /api/odpovedz      odoslanie odpovede (tú istú správu do 10 minút druhýkrát nepošle)
+ *   POST /api/zrus-termin   zrušenie termínu (pás „Hovor: …“ nad rozhovorom)
+ *   POST /api/vyrad         vyradenie z automatiky alebo odhlásenie zo všetkého
  *   POST /api/prilezitosti  pipeline, stage a karty
  *   POST /api/presun        presun karty do iného stage
  *   POST /api/prehlad       čísla do prvého tabu
@@ -364,6 +366,97 @@ function popisUdalosti(typ, telo) {
   return HLASKY[t] || UDALOSTI[typ];
 }
 
+/* Prílohy správy (11. 12. 2026). Miriam 10. 12.: „v konzole sa asi fotky nezobrazia“. GHL dáva
+   `attachments` ako zoznam adries (fotky z Instagramu, MMS, prílohy e-mailov), niekedy ako objekty
+   s `url`. Adresy nemajú príponu, preto stránka skúsi obrázok a keď to nie je obrázok, ukáže odkaz. */
+function prilohyZ(a) {
+  return (Array.isArray(a) ? a : [])
+    .map((x) => typeof x === "string" ? x : (x && (x.url || x.link || x.href)) || "")
+    .filter((u) => /^https:\/\//i.test(u)).slice(0, 12);
+}
+
+/* Budúce termíny kontaktu (aj tie, čo začali pred hodinou), bez zrušených. Na pás „Hovor: …“
+   s tlačidlom Zrušiť termín. Miriam 9. 12.: keď kontakt zruší hovor cez SMS, musí sa zrušiť aj
+   termín, inak mu príde pripomienka. Pripomienky zastaví workflow „zrušený hovor“ sám. */
+async function buduceTerminy(env, cid) {
+  const r = await ghl(env, `/contacts/${cid}/appointments`);
+  if (!r.ok) return [];
+  const od = Date.now() - 3600000;
+  const buduce = (((r.d || {}).events) || [])
+    .map((e) => ({ id: e.id, zaciatok: e.startTime, nazov: e.title || "", kalendar: e.calendarId || "" }))
+    .filter((e) => msZo(e.zaciatok) >= od)
+    .sort((a, b) => msZo(a.zaciatok) - msZo(b.zaciatok)).slice(0, 3);
+  // 🔴 Zoznam ukazuje `status: "booked"` aj pri zrušenom termíne (overené 11. 12. 2026). Stav je len v detaile.
+  const detaily = await Promise.all(buduce.map((e) =>
+    ghl(env, `/calendars/events/appointments/${e.id}`, { version: "2021-04-15" }).catch(() => ({ ok: false }))));
+  return buduce.filter((e, i) => {
+    const d = detaily[i].ok ? ((detaily[i].d || {}).appointment || {}) : {};
+    return detaily[i].ok && !["cancelled", "canceled", "invalid", "noshow"].includes(String(d.appointmentStatus || "").toLowerCase());
+  });
+}
+
+/* POST /api/zrus-termin {contactId, terminId}: zruší termín v GHL. Termín musí patriť tomuto
+   kontaktu a kontakt musí patriť konzole. Stav sa číta späť, 200 nie je dôkaz. */
+async function zrusTermin(env, telo) {
+  const cid = String(telo.contactId || ""), tid = String(telo.terminId || "");
+  if (!cid || !tid) return json({ ok: false, error: "chýba kontakt alebo termín" }, 400);
+  const k = await ghl(env, `/contacts/${cid}`);
+  if (!k.ok || !maTag(((k.d || {}).contact || {}).tags, demoTag(env))) return json({ ok: false, error: "kontakt sem nepatrí" }, 403);
+  const a = await ghl(env, `/calendars/events/appointments/${tid}`, { version: "2021-04-15" });
+  const e = a.ok ? (((a.d || {}).appointment) || ((a.d || {}).event) || a.d || {}) : {};
+  if (!a.ok || e.contactId !== cid) return json({ ok: false, error: "termín k tomuto kontaktu nepatrí" }, 403);
+  const p = await ghl(env, `/calendars/events/appointments/${tid}`, { method: "PUT", version: "2021-04-15",
+    body: JSON.stringify({ appointmentStatus: "cancelled" }) });
+  if (!p.ok) return json({ ok: false, error: "GHL zrušenie neprijalo", detail: p.d }, 502);
+  const z = await ghl(env, `/calendars/events/appointments/${tid}`, { version: "2021-04-15" });
+  const st = String((((z.d || {}).appointment) || ((z.d || {}).event) || z.d || {}).appointmentStatus || "").toLowerCase();
+  if (st !== "cancelled") return json({ ok: false, error: "GHL termín stále vedie ako platný" }, 502);
+  await ghl(env, `/contacts/${cid}/notes`, { method: "POST",
+    body: JSON.stringify({ body: `Termín ${kratkyTermin(msZo(e.startTime))} zrušený v konzole (${terazText()}).` }) }).catch(() => {});
+  return json({ ok: true });
+}
+
+/* POST /api/vyrad {contactId, ako}: Miriam 9. 12.: „ja ju asi neviem vyradiť niekde tu“.
+     ako = "automatika"  značky odpisal + zastav-sekvencie, GHL workflow „Odpísal: zastaviť všetky
+                         sekvencie (Claude)“ ho vyradí zo všetkých sekvencií, osobne sa písať dá ďalej
+     ako = "vsetko"      to isté a navyše zákaz všetkých kanálov (dnd), GHL mu potom nič nepošle */
+async function vyrad(env, telo) {
+  const cid = String(telo.contactId || ""), ako = String(telo.ako || "");
+  if (!cid || !["automatika", "vsetko"].includes(ako)) return json({ ok: false, error: "chýba kontakt alebo spôsob" }, 400);
+  const k = await ghl(env, `/contacts/${cid}`);
+  if (!k.ok || !maTag(((k.d || {}).contact || {}).tags, demoTag(env))) return json({ ok: false, error: "kontakt sem nepatrí" }, 403);
+  const t = await ghl(env, `/contacts/${cid}/tags`, { method: "POST", body: JSON.stringify({ tags: ["odpisal", "zastav-sekvencie"] }) });
+  if (!t.ok) return json({ ok: false, error: "GHL značky neprijalo" }, 502);
+  if (ako === "vsetko") {
+    const d = await ghl(env, `/contacts/${cid}`, { method: "PUT", body: JSON.stringify({ dnd: true }) });
+    if (!d.ok) return json({ ok: false, error: "GHL zákaz kanálov neprijalo" }, 502);
+  }
+  const s = await ghl(env, `/contacts/${cid}`);
+  const c = (s.d || {}).contact || {};
+  const ok = (c.tags || []).map((x) => String(x).toLowerCase()).includes("odpisal") && (ako !== "vsetko" || c.dnd === true);
+  if (!ok) return json({ ok: false, error: "GHL zmenu neuložilo" }, 502);
+  await ghl(env, `/contacts/${cid}/notes`, { method: "POST", body: JSON.stringify({ body:
+    (ako === "vsetko" ? "Odhlásený zo všetkého v konzole" : "Vyradený z automatiky v konzole") + ` (${terazText()}).` }) }).catch(() => {});
+  return json({ ok: true, automatika: ako === "vsetko" ? "odhlaseny" : "zastavena" });
+}
+
+/* Rovnaký text tomu istému človeku tým istým kanálom za posledných 10 minút? (11. 12. 2026)
+   9. 12. odišla jedna odpoveď trikrát: prehliadač stratil spojenie, konzola ukázala chybu,
+   Miriam to skúsila znova, ale GHL správu zakaždým poslal. */
+const bezHtml = (x) => String(x || "").replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&")
+  .replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/\s+/g, " ").trim().toLowerCase();
+async function uzOdoslane(env, cid, kanal, text) {
+  const h = await ghl(env, `/conversations/search?locationId=${env.GHL_LOCATION_ID}&contactId=${cid}`);
+  const konv = ((h.d || {}).conversations || [])[0];
+  if (!konv) return false;
+  const m = await ghl(env, `/conversations/${konv.id}/messages?limit=15`, { version: "2021-04-15" });
+  const hladam = bezHtml(text).slice(0, 300), od = Date.now() - 10 * 60000;
+  const druh = kanal === "Email" ? "email" : "sms";
+  return ((((m.d || {}).messages) || {}).messages || []).some((s) =>
+    s.direction === "outbound" && KANALY[s.messageType] === druh && Date.parse(s.dateAdded || "") >= od &&
+    bezHtml(s.body).slice(0, 300) === hladam);
+}
+
 async function sprava(env, telo) {
   const tag = demoTag(env);
   const cid = String(telo.contactId || "");
@@ -413,9 +506,10 @@ async function sprava(env, telo) {
         const e = emaily[id], prichadza = e.direction === "inbound";
         const text = prichadza ? bezCitacie(e.body)
           : ocistiEmail(bezCss(i === 0 ? s.body : htmlNaText(e.body)));
-        if (!text) return;
+        const prilohy = prilohyZ(e.attachments).concat(i === 0 ? prilohyZ(s.attachments) : []);
+        if (!text && !prilohy.length) return;
         von.push({
-          druh: "sprava", kanal, smer: e.direction || s.direction, text,
+          druh: "sprava", kanal, smer: e.direction || s.direction, text, prilohy,
           // Pri odpovedi nie celý predmet, len jedna veta, na čo odpovedá (Jano 7. 11.).
           predmet: prichadza ? "" : (bezRe(e.subject) || predmetVlakna),
           odpovedNa: prichadza && (i > 0 || /^\s*(re|odp|aw)\s*:/i.test(e.subject || "")) ? predmetVlakna : "",
@@ -429,9 +523,10 @@ async function sprava(env, telo) {
         ? ocistiEmail(bezCss(s.body))
         : String(s.body || "").trim();
       const predmet = ((s.meta || {}).email || {}).subject || "";
-      if (!text && !predmet) continue;
+      const prilohy = prilohyZ(s.attachments);
+      if (!text && !predmet && !prilohy.length) continue;
       von.push({
-        druh: "sprava", kanal, smer: s.direction, text,
+        druh: "sprava", kanal, smer: s.direction, text, prilohy,
         predmet,
         // Na odpoveď do toho istého vlákna treba id E-MAILOVEJ správy,
         // nie id záznamu v konverzácii. Sú to dve rôzne id.
@@ -448,10 +543,13 @@ async function sprava(env, telo) {
   von.sort((a, b) => String(a.kedy).localeCompare(String(b.kedy)));
 
   const c = k.d.contact || {};
+  const tagy = (c.tags || []).map((t) => String(t).toLowerCase());
   return json({
     ok: true,
     meno: `${c.firstName || ""} ${c.lastName || ""}`.trim() || c.companyName || "Bez mena",
     tel: c.phone || "", email: c.email || "",
+    terminy: await buduceTerminy(env, cid).catch(() => []),
+    automatika: c.dnd ? "odhlaseny" : tagy.includes("odpisal") ? "zastavena" : "bezi",
     ...planKontaktu(c),
     kanaly: dostupneKanaly(c, konv, von),
     neprecitane: konv.unreadCount || 0,
@@ -667,6 +765,9 @@ async function odpovedz(env, telo) {
     telo2 = { type: kanal, contactId: cid, message: text };
   }
 
+  if (await uzOdoslane(env, cid, kanal, text).catch(() => false)) {
+    return json({ ok: true, uzOdoslane: true });
+  }
   const r = await ghl(env, "/conversations/messages",
                       { method: "POST", body: JSON.stringify(telo2) });
   if (!r.ok) {
@@ -1405,6 +1506,8 @@ const CESTY = {
   "/api/kalendar": (env, b) => kalendar(env, b),
   "/api/zavri": (env, b) => zavri(env, b),
   "/api/otvor": (env, b) => otvor(env, b),
+  "/api/zrus-termin": (env, b) => zrusTermin(env, b),
+  "/api/vyrad": (env, b) => vyrad(env, b),
 };
 
 export default {

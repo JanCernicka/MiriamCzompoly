@@ -85,15 +85,16 @@ export function smsOk(text) { return text.length <= 160 && text === gsm(text); }
 export function emailPotvrdenie(meno, o, ms, tel) {
   const M = P.MIESTA[o.m];
   return {
-    predmet: `Hovor k tvojmu plánu ${kedyText(ms)}`,
+    predmet: `Volám ti ${kedyText(ms)}`,
     html: obal(`<p>Ahoj ${esc(meno)},</p>
 <p>ďakujem, hovor máme <b>${esc(kedyText(ms))}</b>. Zavolám ti na číslo ${esc(tel)}, potrvá 10 minút.</p>
-<p>Pred hovorom si prejdem tvoje odpovede, aby sme sa mohli venovať priamo ${esc(M.lok.replace(/^v /, ""))}. Ak chceš, odpíš mi na tento e-mail a prilož fotku miestnosti, ktorú chceš riešiť, aby som sa vedela lepšie pripraviť.</p>
+<p>Za 10 minút mi povieš, s čím potrebuješ pomôcť, a ja ti navrhnem, ako ďalej. Ak chceš, odpíš mi na tento e-mail a prilož fotku miestnosti, ktorú chceš riešiť, aby som sa vedela lepšie pripraviť.</p>
 <p>Ak ti čas nebude vyhovovať, odpíš mi a dohodneme iný.</p>`),
   };
 }
 export function smsPotvrdenie(ms) {
-  return `Miriam Czompoly: hovor k tvojmu planu mame ${kedyText(ms, true)}. Zavolam ti na toto cislo. Ak ti cas nevyhovuje, odpis sem.`;
+  // Miriam 9. 12.: „hovor k tvojmu plánu“ znie ako niečo navyše, napíš, čo z hovoru budú mať.
+  return `Miriam Czompoly: volam ti ${kedyText(ms, true)}. Za 10 minut mi povies, s cim potrebujes pomoct, a ja ti navrhnem, ako dalej. Iny cas? Odpis sem.`;
 }
 
 /* SMS pre Miriam: kto, kedy, číslo a odkaz na plán, nech si ho otvorí pred hovorom. */

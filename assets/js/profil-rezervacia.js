@@ -11,7 +11,7 @@
   var P = window.PROFIL;
   if (!P) return;
   var TEL = "0918 819 906";
-  var MAX_DNI = 5, MAX_CASOV = 16;
+  var MAX_DNI = 3, MAX_CASOV = 16;   // 3 najbližšie dni (Jano 11. 12.), predtým 5
 
   function $(s) { return document.querySelector(s); }
   var esc = P.esc;

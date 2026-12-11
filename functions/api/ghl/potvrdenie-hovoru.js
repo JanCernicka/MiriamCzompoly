@@ -10,7 +10,7 @@
  *    sa začiatok zmení a SMS príde znova, v nový čas.
  */
 import { json, nastavene } from "../../_lib/ghl.js";
-import { KLUC_POTVRDENIE, KRATKE, msZ, platny, terminyKontaktu, smsText, smsOk, posliSms } from "../../_lib/hovor.js";
+import { KLUC_POTVRDENIE, KRATKE, msZ, platny, terminyKontaktu, terminPodlaId, smsText, smsOk, posliSms } from "../../_lib/hovor.js";
 
 const OD = 18 * 3600000, DO = 30 * 3600000;
 
@@ -28,10 +28,17 @@ export async function onRequestPost({ request, env }) {
   let terminy;
   try { terminy = await terminyKontaktu(env, kontakt); }
   catch (e) { console.error("potvrdenie:", String(e)); return json({ ok: false, error: "ghl" }, 502); }
-  const kandidati = terminy.filter(platny)
+  const casovo = terminy.filter(platny)
     .map((e) => ({ e, zac: msZ(e.startTime) }))
     .filter((x) => Number.isFinite(x.zac) && x.zac - teraz >= OD && x.zac - teraz <= DO)
     .sort((x, y) => x.zac - y.zac);
+  // 🔴 Zoznam termínov kontaktu ukazuje `status: "booked"` aj pri ZRUŠENOM termíne (overené 11. 12. 2026
+  //    na testovacom termíne). Skutočný stav (appointmentStatus) je len v detaile termínu.
+  const kandidati = [];
+  for (const x of casovo) {
+    const d = await terminPodlaId(env, x.e.id).catch(() => null);
+    if (d && platny({ ...x.e, ...d, calendarId: d.calendarId || x.e.calendarId })) kandidati.push(x);
+  }
   if (!kandidati.length) {
     console.log("potvrdenie: kontakt nemá platný krátky hovor o deň, SMS neodchádza", kontakt);
     return json({ ok: true, poslane: false, dovod: "ziadny_termin_o_den" });

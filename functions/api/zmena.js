@@ -12,7 +12,7 @@
  * TEST_REZIM=1: nič sa nezapíše, len sa overia údaje a vráti sa teplota.
  * TEST_REZIM=ghl-bez-sprav: zapíše sa všetko ako naostro, ale E1 neodíde.
  */
-import { GHL, json, hlavicky, nastavene, prilezitost, FAZA_LEAD_MAGNET } from "../_lib/ghl.js";
+import { GHL, json, hlavicky, nastavene, prilezitost, FAZA_LEAD_MAGNET, rozdelMeno } from "../_lib/ghl.js";
 import { PZ, POLIA, polia, znacky, emailE1, poznamka, odkial, NAZOV_TEPLOTY } from "../_lib/pz.js";
 import { citajCookie } from "../_lib/lievik.js";
 
@@ -25,8 +25,9 @@ export async function onRequestPost({ request, env }) {
   let b;
   try { b = await request.json(); } catch { return json({ ok: false, error: "bad_json" }, 400); }
   if (cisty(b.website, 200)) return json({ ok: true, teplota: "studena" });   // pasca na roboty
-  const meno = cisty(b.meno, 60), email = cisty(b.email, 254).toLowerCase();
-  if (meno.length < 2 || !isEmail(email)) return json({ ok: false, error: "bad_contact" }, 400);
+  const celeMeno = cisty(b.meno, 60), email = cisty(b.email, 254).toLowerCase();
+  if (celeMeno.length < 2 || !isEmail(email)) return json({ ok: false, error: "bad_contact" }, 400);
+  const { krstne: meno, priezvisko } = rozdelMeno(celeMeno);
   const o = b.odpovede && typeof b.odpovede === "object" ? { ...b.odpovede, kde: cisty(b.odpovede.kde, 80) } : null;
   if (!o || !PZ.platne(o)) return json({ ok: false, error: "bad_answers" }, 400);
   const teplota = PZ.teplota(o);
@@ -44,7 +45,7 @@ export async function onRequestPost({ request, env }) {
   const H = hlavicky(env);
   try {
     const up = await fetch(`${GHL}/contacts/upsert`, { method: "POST", headers: H,
-      body: JSON.stringify({ locationId: env.GHL_LOCATION_ID, email, firstName: meno, source: ZDROJ,
+      body: JSON.stringify({ locationId: env.GHL_LOCATION_ID, email, firstName: meno, ...(priezvisko ? { lastName: priezvisko } : {}), source: ZDROJ,
                              city: o.kde || undefined, customFields: polia(base, o, meno) }) });
     const upd = await up.json().catch(() => ({}));
     const id = upd.contact && upd.contact.id;
@@ -63,7 +64,7 @@ export async function onRequestPost({ request, env }) {
       body: JSON.stringify({ body: poznamka(o, base, meno, `Otázky Pred veľkou zmenou, skupina: ${NAZOV_TEPLOTY[teplota]}, verzia: ${PZ.VERZIE[o.situacia].nazov}.${ab ? ` Stránka: varianta ${ab.toUpperCase()} A/B testu.` : ""} ${odkial(b.utm)}`) }) });
     if (!nt.ok) console.error("zmena poznámka", nt.status);
 
-    await prilezitost(env, id, { faza: FAZA_LEAD_MAGNET, nazov: `${meno} · ${email}`, zdroj: ZDROJ_KARTY });
+    await prilezitost(env, id, { faza: FAZA_LEAD_MAGNET, nazov: `${celeMeno} · ${email}`, zdroj: ZDROJ_KARTY });
 
     if (env.TEST_REZIM !== "ghl-bez-sprav") {
       const e = emailE1(meno, o, base);

@@ -28,3 +28,17 @@ CREATE TABLE IF NOT EXISTS hovor_potvrdenie (
   sms        INTEGER,             -- kedy odišla SMS, ms
   potvrdene  INTEGER              -- kedy klikol na odkaz, ms; NULL = zatiaľ nie
 );
+
+-- Zastavenie automatiky po odpovedi (11. 12. 2026). Zapisuje functions/api/ghl/odpovede.js,
+-- ktorý každé 2 minúty volá worker miriam-odpovede (meranie/odpovede/).
+CREATE TABLE IF NOT EXISTS odpovede_spracovane (
+  sprava       TEXT PRIMARY KEY,  -- id správy v GHL, každá odpoveď sa spracuje raz
+  kontakt      TEXT NOT NULL,     -- id kontaktu v GHL
+  typ          TEXT,              -- TYPE_SMS, TYPE_EMAIL, ...
+  kedy         INTEGER,           -- kedy prišla, ms
+  spracovane   INTEGER            -- kedy dostal značky odpisal a zastav-sekvencie, ms
+);
+CREATE TABLE IF NOT EXISTS odpovede_stav (
+  kluc     TEXT PRIMARY KEY,      -- 'od': od kedy hľadať nové odpovede, ms
+  hodnota  INTEGER
+);

@@ -18,8 +18,8 @@ export const WEB_KRATKO = "miriamczompoly.sk";
 
 /* Kalendár → čo hovoríme v SMS. Iné kalendáre (diagnostika) sem nepatria. */
 export const KRATKE = {
-  [KALENDAR_ZMENA_ID]: { co: "na uvodny hovor", nazov: "Úvodný hovor" },
-  [KALENDAR_PLAN_ID]:  { co: "k tvojmu planu",  nazov: "Hovor k plánu" },
+  [KALENDAR_ZMENA_ID]: { co: "na 10 minut", nazov: "Úvodný hovor" },   // 11. 12.: predtým „na uvodny hovor“
+  [KALENDAR_PLAN_ID]:  { co: "na 10 minut", nazov: "Hovor k plánu" },  // 11. 12.: predtým „k tvojmu planu“
 };
 
 const ZONA = "Europe/Bratislava";

@@ -52,6 +52,19 @@ export const hlavicky = (env, version = "2021-07-28") => ({
 
 export const nastavene = (env) => !!(env.GHL_API_KEY && env.GHL_LOCATION_ID);
 
+/* Celé meno z formulára → krstné a priezvisko (11. 12. 2026). Miriam 9. 12.: „Ahoj Anna Kramárová“,
+   meno aj priezvisko po „Ahoj“ prezrádza hromadný mail. Ľudia píšu celé meno aj do poľa „Krstné meno“
+   (10 kontaktov z Plánu). Titul na začiatku (Ing., Mgr.) sa preskočí. */
+export function rozdelMeno(cele) {
+  let slova = String(cele || "").trim().split(/\s+/).filter(Boolean);
+  while (slova.length > 1 && /\.$/.test(slova[0])) slova = slova.slice(1);
+  // „mária“ → „Mária“, len keď je celé malými; „McKenzie“ a pod. sa nechá tak, ako to napísali.
+  const velke = (w) => (w && w === w.toLocaleLowerCase("sk") ? w[0].toLocaleUpperCase("sk") + w.slice(1) : w);
+  const priezvisko = slova.slice(1).filter((w) => !/\.$/.test(w) || w.length > 4)
+    .map((w) => velke(w.replace(/[,;]+$/, ""))).filter(Boolean).join(" ");
+  return { krstne: velke(slova[0] || ""), priezvisko };
+}
+
 // voľné termíny: { "2026-09-28": ["2026-09-28T09:00:00+02:00", ...], ... }
 /* 🔴 1. 12. 2026: GHL odmieta súbežné dopyty na free-slots. Pri 16 naraz zlyhalo všetkých 16, pri 4 súbežných
    návštevníkoch 18 zo 72 a stránka s hovorom potom písala „obsadené“. Pri 429 a 5xx preto ešte dva pokusy. */

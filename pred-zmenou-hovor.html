@@ -144,7 +144,7 @@
       });
     }
     nacitajSloty(1).then(function (x) {
-      dni = ((x && x.days) || []).filter(function (d) { return d.slots && d.slots.length; }).slice(0, 5)
+      dni = ((x && x.days) || []).filter(function (d) { return d.slots && d.slots.length; }).slice(0, 3)
         .map(function (d) { return { slots: d.slots.slice(0, 9) }; });
       if (!dni.length) { stav.textContent = "Na najbližšie dni je obsadené. Zavolaj mi prosím priamo."; return; }
       stav.hidden = true;
