@@ -138,3 +138,12 @@ Prehľad na schválenie: https://claude.ai/artifact/1PorcykXwE6paCU5GRwddd
 **Otvorené**
 - E-maily chodia z `dizajn@lc.shapelesai.com`, nie z Miriaminej domény.
 - `plan.miriamczompoly.sk` ukazuje v DNS na webhouse, HTTPS nefunguje. Plán vedie na www/profil, reklamy to nerozbíja.
+
+## 15. 12. 2026: všetky kampane vypnuté
+
+Miriam e-mailom 15. 12. („zastavenie reklamy“): reklama jej nepriniesla klientov, ďalej platiť nemôže,
+vypnúť od dnes všetky kampane. Jano: „vypni všetky kampane, nech nič už nebeží“. Kampaň Pred veľkou
+zmenou (120251479197190477) pozastavená 15. 12., do vtedy minula 211,26 €, v ten deň 12,42 €.
+Overené: všetkých 7 kampaní v účte 1210955550121224 je PAUSED, žiadna reklama nie je aktívna.
+Miriam sa pýta, či má niektorá zmysel na minimálnom rozpočte (koľko mesačne a prečo prinesie klientov,
+nie len kontakty). Odpoveď zatiaľ nie je.
